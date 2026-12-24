@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tests: CIN and LLPIN checker</title>
+  <style>
+    body { max-width: 720px; margin: 24px auto; padding: 0 16px; font: 16px/1.5 system-ui, sans-serif; color: #1f2937; }
+    li { overflow-wrap: anywhere; }
+    .fail { color: #a32020; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Tests</h1>
+  <!-- This text stays if a script breaks, so a crash never looks like a pass. -->
+  <p id="summary" class="fail">The tests did not run. Look in the browser console.</p>
+  <ul id="list"></ul>
+
+  <script src="validator.js"></script>
+  <script src="validator.test.js"></script>
+  <script>
+    const failed = results.filter((result) => !result.passed);
+    // Failed tests come first.
+    for (const result of [...failed, ...results.filter((result) => result.passed)]) {
+      const item = document.createElement("li");
+      item.textContent = result.passed ? `Pass: ${result.name}` : `FAIL: ${result.name}: ${result.details}`;
+      if (!result.passed) item.className = "fail";
+      document.getElementById("list").append(item);
+    }
+    const summary = document.getElementById("summary");
+    summary.textContent = `${results.length - failed.length} of ${results.length} tests passed`;
+    if (failed.length === 0) summary.className = "";
+  </script>
+</body>
+</html>
