@@ -42,7 +42,7 @@
 }
 ```
 
-A wrong part has the fact `null`, shown as "Can't tell". For an LLPIN, listing and company type say "Not applicable"; state and year say "Not in the number".
+A wrong part has the fact `null`, and the page marks that part "Wrong". For an LLPIN, listing and company type are "Not applicable", and state and year are "Not in the number"; the page says this in one line.
 
 ## Messages
 
@@ -63,11 +63,12 @@ A wrong part has the fact `null`, shown as "Can't tell". For an LLPIN, listing a
 ## Design
 
 - **Layout:** one column, 880px at most. Heading, one-line explanation, paste box, "Check numbers" and "Try an example". Results go below, one card per line.
-- **Card:** line number and status, the number split into parts, any problems, then the facts in a row.
+- **Card:** a badge (icon and word: "Valid format", "Valid, see note" or "Invalid"), Company or LLP, and the line number. Then any problems or notes, then the CIN in six labelled parts with the meaning under each. The industry code and registration number have no meaning line, because the number does not say more. A CIN of the wrong length is not split.
+- **After a check:** the page moves to the results, and so does keyboard focus.
 - **Checking:** runs on the button and straight after a paste, not on every key, so nobody sees errors while typing.
 - **Type:** system font; the number in a monospace font so 0 and O look different. Body 16px.
 - **Colour:** white and light grey, dark text `#1f2937`, purple `#7e4794` for buttons. It is darker than the purple in the brief (about `#9f63b5`), which is slightly too light behind white text (4.3:1; 4.5:1 is the accessibility minimum). Green, amber and red are for status only, always with a word.
-- **Phone, 375px:** cards stack, facts in two columns, the parts wrap onto two lines, buttons at least 44px tall.
+- **Phone, 375px:** the six parts sit in two rows of three, buttons at least 44px tall.
 - **Empty:** the results area says what will appear and shows one sample number. Pressing "Check numbers" with an empty box says "Paste at least one number first."
 - **Wrong:** say what is wrong, mark the part, keep the parts we could read.
 - **Very long:** text over 60 characters is shortened on screen. 1,000 lines must stay usable; we measure this before adding anything clever.

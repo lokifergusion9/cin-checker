@@ -7,14 +7,22 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>CIN and LLPIN checker</h1>
-    <p>Paste company numbers (CIN) or LLP numbers (LLPIN), one per line. "Valid format" does not mean the company exists.</p>
+  <header>
+    <div class="page">CIN and LLPIN checker</div>
+  </header>
 
-    <label for="numbers">Numbers to check</label>
-    <textarea id="numbers" rows="8" spellcheck="false" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
-    <button id="check" type="button">Check numbers</button>
+  <main class="page">
+    <section class="panel">
+      <h1>What does this company number mean?</h1>
+      <p>Paste company numbers (CIN) or LLP numbers (LLPIN), one per line.</p>
 
+      <label for="numbers">Numbers to check</label>
+      <textarea id="numbers" rows="5" spellcheck="false" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
+      <button id="check" type="button">Check numbers</button>
+      <p class="small">"Valid format" means the number follows the rules. It does not prove the company exists.</p>
+    </section>
+
+    <h2 id="results-title" tabindex="-1" hidden>Results</h2>
     <p id="message" role="status">Results will appear here, one for each line.</p>
     <ol id="results"></ol>
   </main>

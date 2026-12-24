@@ -1,12 +1,18 @@
 // Reads the box, asks validator.js about each line and draws the results.
 // Pasted text is only ever shown with textContent, so it can never run as HTML.
 
-const STATUS_WORDS = { valid: "Valid format", note: "Valid format, with a note", invalid: "Invalid" };
+const BADGES = {
+  valid: { icon: "✓", word: "Valid format" },
+  note: { icon: "!", word: "Valid, see note" },
+  invalid: { icon: "✕", word: "Invalid" },
+};
 const KIND_WORDS = { company: "Company", llp: "LLP" };
+const LLP_FACTS = "Listing and company type do not apply to an LLP. State and year are not in the number.";
 
 const box = document.getElementById("numbers");
 const message = document.getElementById("message");
 const list = document.getElementById("results");
+const resultsTitle = document.getElementById("results-title");
 
 // One row for each line that is not blank, keeping its line number.
 function checkList(text, today) {
@@ -39,34 +45,48 @@ function element(tag, text, className) {
   return node;
 }
 
-function factList(row) {
-  const facts = [
-    ["Kind", KIND_WORDS[row.kind]],
-    ["Listing", row.facts.listed],
-    ["State", row.facts.state],
-    ["Year", row.facts.year],
-    ["Type", row.facts.type],
-  ];
-  const dl = document.createElement("dl");
-  for (const [name, value] of facts) {
-    const pair = document.createElement("div");
-    pair.append(element("dt", name), element("dd", value || "Can't tell"));
-    dl.append(pair);
+// The top line of a card: badge, company or LLP, and the line number.
+function cardTop(row) {
+  const top = element("div", "", "top");
+  const badge = element("span", "", "badge");
+  const icon = element("span", BADGES[row.status].icon);
+  icon.setAttribute("aria-hidden", "true"); // screen readers read only the word
+  badge.append(icon, ` ${BADGES[row.status].word}`);
+  top.append(badge);
+  if (row.kind !== "unknown") top.append(element("span", KIND_WORDS[row.kind], "kind"));
+  top.append(element("span", `Line ${row.line}`, "line"));
+  return top;
+}
+
+// The CIN split into six labelled parts. Only a wrong part is marked.
+function partList(row) {
+  // The year explains itself. The number does not say what the other two parts mean.
+  const meanings = { Listing: row.facts.listed, State: row.facts.state, Type: row.facts.type };
+  const labels = { Year: "Incorporated" };
+  const parts = element("dl", "", "parts");
+  for (const part of row.parts) {
+    const cell = element("div", "", part.ok ? "part" : "part wrong");
+    const meaning = part.ok ? meanings[part.name] : "Wrong";
+    cell.append(element("dt", labels[part.name] || part.name), element("dd", part.text, "code"));
+    if (meaning) cell.append(element("dd", meaning, "meaning"));
+    parts.append(cell);
   }
-  return dl;
+  return parts;
 }
 
 function card(row) {
-  const item = document.createElement("li");
-  item.className = `card ${row.status}`;
+  const item = element("li", "", `card ${row.status}`);
+  item.append(cardTop(row));
+  for (const text of row.problems) item.append(element("p", text, "problem"));
+  for (const text of row.notes) item.append(element("p", text));
+  if (row.parts.length > 0) {
+    item.append(partList(row));
+    return item;
+  }
+  // No parts: an LLPIN, a CIN of the wrong length, or a line we do not recognise.
   // A line we do not recognise is shown as it was pasted.
-  const shown = row.kind === "unknown" ? row.input.trim() : row.number;
-  item.append(
-    element("p", `Line ${row.line}: ${STATUS_WORDS[row.status]}`, "status"),
-    element("p", shown, "number")
-  );
-  for (const text of [...row.problems, ...row.notes]) item.append(element("p", text));
-  if (row.kind !== "unknown") item.append(factList(row));
+  item.append(element("p", row.kind === "unknown" ? row.input.trim() : row.number, "code"));
+  if (row.kind === "llp" && row.status !== "invalid") item.append(element("p", LLP_FACTS, "small"));
   return item;
 }
 
@@ -75,6 +95,14 @@ function showResults() {
   list.textContent = "";
   for (const row of rows) list.append(card(row));
   message.textContent = rows.length === 0 ? "Paste at least one number first." : "";
+  resultsTitle.hidden = rows.length === 0;
+  if (rows.length > 0) goToResults();
+}
+
+// Brings the results into view, and takes keyboard and screen reader users there.
+function goToResults() {
+  resultsTitle.focus({ preventScroll: true });
+  resultsTitle.scrollIntoView({ block: "start" });
 }
 
 document.getElementById("check").addEventListener("click", showResults);

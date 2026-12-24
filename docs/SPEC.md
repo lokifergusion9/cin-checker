@@ -12,11 +12,11 @@ Users: CAs, lawyers and business owners. Rows marked "ours" are not in the brief
 | R1 | Paste a list of CINs and LLPINs, one per line, and get a result for each | Paste 5 mixed lines, see 5 results in the same order |
 | R2 | Say if each one is valid and, if not, **exactly** what is wrong | Every row of the tricky table passes in the tests |
 | R3 | Say company or LLP | The brief's two examples |
-| R4 | Say listed or unlisted | L and U examples; an LLP shows "Not applicable" |
+| R4 | Say listed or unlisted | L and U examples; an LLP says listing does not apply |
 | R5 | Show the state | Test every code in RESEARCH.md |
 | R6 | Show the year of incorporation | 1863, this year and next year |
 | R7 | Show the company type in words | Test all 12 codes in RESEARCH.md |
-| R8 | Never guess: say when a number cannot tell us something (ours) | An LLPIN shows "Not in the number" for state and year |
+| R8 | Never guess: say when a number cannot tell us something (ours) | An LLPIN says state and year are not in the number |
 
 ### Design (counts as much as the code)
 
@@ -65,7 +65,7 @@ Not planned: checking that a company exists. That needs MCA data.
 ## Result words
 
 - **Valid format**: the number follows the rules. It does **not** prove the company exists.
-- **Valid format, with a note**: follows the rules, but something is worth checking.
+- **Valid, see note**: follows the rules, but something is worth checking.
 - **Invalid**: breaks a rule. We list every problem found, not only the first.
 
 ## Tricky inputs
