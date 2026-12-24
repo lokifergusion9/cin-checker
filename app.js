@@ -97,12 +97,10 @@ function partList(row) {
 function card(row) {
   const item = element("li", "", `card ${row.status}`);
   item.append(cardTop(row));
-  // An LLPIN, a CIN of the wrong length and a line we do not recognise have no parts,
-  // so the number comes first. A line we do not recognise is shown as it was pasted.
-  if (row.parts.length === 0) {
-    const text = row.kind === "unknown" ? row.input.trim() : row.number;
-    item.append(element("p", shorten(text), "code"));
-  }
+  // The whole number, in one piece so it can be copied.
+  // A line we do not recognise is shown as it was pasted.
+  const number = row.kind === "unknown" ? row.input.trim() : row.number;
+  item.append(element("p", shorten(number), "code"));
   for (const text of row.problems) item.append(element("p", text, "problem"));
   for (const text of row.notes) item.append(element("p", text));
   if (row.parts.length > 0) item.append(partList(row));

@@ -57,8 +57,8 @@ Without the AI chats and the video, the project is not reviewed.
 | N2 | "Try an example" button | One click fills the box |
 | N3 | Summary counts | Counts match the rows |
 | N4 | "Invalid only" filter | Shows only invalid rows |
-| N5 | CSV export, if time allows | Opens correctly in Excel |
-| N6 | Note that nothing leaves the browser, if time allows | Network tab shows no request after loading |
+| N5 | CSV export: skipped (D7) | Opens correctly in Excel |
+| N6 | Note that nothing leaves the browser | Network tab shows no request after loading |
 
 Not planned: checking that a company exists. That needs MCA data.
 

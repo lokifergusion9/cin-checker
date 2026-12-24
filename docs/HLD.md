@@ -63,7 +63,7 @@ A wrong part has the fact `null`, and the page marks that part "Wrong". For an L
 ## Design
 
 - **Layout:** one column, 880px at most. Heading, one-line explanation, paste box, "Check numbers" and "Try an example". Results go below, one card per line.
-- **Card:** a badge (icon and word: "Valid format", "Valid, see note" or "Invalid"), Company or LLP, and the line number. Then any problems or notes, then the CIN in six labelled parts with the meaning under each. The industry code and registration number have no meaning line, because the number does not say more. A CIN of the wrong length is not split. Cards without parts (LLPIN, wrong length, not recognised) show the number first, then the message.
+- **Card:** a badge (icon and word: "Valid format", "Valid, see note" or "Invalid"), Company or LLP, and the line number. Then the full number in one piece, so it can be copied. Then any problems or notes, then the CIN in six labelled parts with the meaning under each. The industry code and registration number have no meaning line, because the number does not say more. A CIN of the wrong length is not split.
 - **After a check:** the page moves to the results, and so does keyboard focus.
 - **When the text changes:** old results are cleared, because they no longer match the box.
 - **Example:** one click fills the box with five mixed numbers and checks them. The button is hidden while the box has text, so it never replaces someone's list.
@@ -84,5 +84,5 @@ A wrong part has the fact `null`, and the page marks that part "Wrong". For an L
 | Example button (N2) | **Yes.** Helps a first-time visitor. Mixes valid and invalid numbers |
 | Counts (N3) | **Yes.** One line: "12 checked: 9 valid, 1 to review, 2 invalid" |
 | Invalid-only filter (N4) | **Yes.** Useful for long lists; a single checkbox |
-| CSV export (N5) | **If time.** Useful to CAs, but not needed to judge the page |
-| Privacy note (N6) | **If time.** One line, and true: there is no server and no outside font or script |
+| CSV export (N5) | **No.** Useful to CAs, but not needed to judge the page (D7) |
+| Privacy note (N6) | **Yes.** One line, and true: there is no server and no outside font or script |

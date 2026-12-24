@@ -3,7 +3,7 @@
 
 - Session: `60b40bfe-868c-424b-8c56-f286725920c2`
 - Started: 2026-12-24 07:00 +0530
-- Prompts: 6
+- Prompts: 7
 
 ## Prompt · 2026-12-24 07:00:50
 
@@ -3377,3 +3377,471 @@ Everything passes at both widths, including all 37 inputs again. Next I'll look 
 ## Result: Read · 2026-12-24 07:22:23
 
 [image/png](files/002-2026-12-24-project-status-and-next-task-9.png)
+
+## Reply · 2026-12-24 07:22:26
+
+The design looks clean at both widths. I'll update the docs, check the saved chat and commit.
+
+## Tool call: Bash · 2026-12-24 07:22:34
+
+**command**
+
+```text
+set -e
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+s=open('docs/TASKS.md').read()
+a=s.index('**For T8**'); b=s.index('**Worth fixing later**'); s=s[:a]+s[b:]
+open('docs/TASKS.md','w').write(s)
+edit('docs/TASKS.md',[
+('| [ ] | **T8','| [x] | **T8'),
+('Next task: finish **T7**. Work','Next task: **T9**, if there is time. **T7** is still open. Work'),
+('- Not done: one new person tries the page, and Lokesh opens it on a real phone. Tick T7 after the new person has tried it.',
+ '- Done: Lokesh tried it on their own phone, before T8 was added. The results were right and nothing was awkward.\n- Not done: one new person tries the page. Nobody was available on 24 December. Tick T7 after someone has.'),
+('- A real phone, including with 1,000 lines. So far only Chrome on a Mac at 375px wide.','- On a real phone: 1,000 lines, and the T8 extras. So far only in Chrome on a Mac at 375px wide.'),
+])
+edit('docs/HLD.md',[
+('old results are cleared, because they no longer match the box.\n','''old results are cleared, because they no longer match the box.
+- **Example:** one click fills the box with five mixed numbers and checks them. The button is hidden while the box has text, so it never replaces someone's list.
+- **Invalid only:** the checkbox appears only when something is invalid, and every check starts with it off, so no result is hidden by surprise.
+'''),
+])
+edit('README.md',[('Next: a final test and extras.','Next: a first-time visitor tries it, then the README and video.')])
+E
+python3 scripts/save_chats.py | sed -n 1,2p
+python3 - <<'E'
+import re,glob
+words=[w.strip().lower() for w in open('.private-words') if w.strip()]
+known={'919136979390','9136979390','971505235779'}
+for f in glob.glob('ai-chats/*.md')+['docs/TASKS.md','docs/HLD.md','README.md','app.js']:
+    t=open(f).read()
+    ph={x for x in re.findall(r'\+\d[\d ]{9,}\d|(?<![\w.-])[6-9]\d{4}[ -]?\d{5}(?![\w-])',t) if re.sub(r'\D','',x) not in known}
+    n=(sum(w in t.lower() for w in words),re.findall(r'[\w.+-]+@[\w-]+\.\w{2,}',t),ph,len(re.findall(r'/Users/[A-Za-z]\w+',t)))
+    print(f,n); assert n==(0,[],set(),0),'private detail found'
+E
+git add app.js index.html style.css README.md docs ai-chats
+git commit -q -F - <<'M'
+T8: example button, counts and an invalid-only filter
+
+- Example: fills the box with five mixed numbers and checks them. Hidden while
+  the box has text, so it cannot replace someone's list.
+- Counts: one line above the cards, also announced to screen readers.
+- Filter: offered only when something is invalid, and off after every check.
+- TASKS.md: T8 done; phone check recorded; T7 still needs a new person.
+- HLD.md and README.md updated. ai-chats saved and checked for private details.
+M
+git log -1 --stat --format='%h %s [trailers:%(trailers)]'; git status -sb
+```
+
+**description**
+
+```text
+Update docs, scan the chats and commit T8 locally
+```
+
+**timeout**
+
+```json
+30000
+```
+
+## Result: Bash · 2026-12-24 07:22:35
+
+```text
+Saved 1 changed file(s) in ai-chats/
+  002-2026-12-24-project-status-and-next-task.md
+ai-chats/README.md (0, [], set(), 0)
+ai-chats/002-2026-12-24-project-status-and-next-task.md (0, [], set(), 0)
+ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md (0, [], set(), 0)
+docs/TASKS.md (0, [], set(), 0)
+docs/HLD.md (0, [], set(), 0)
+README.md (0, [], set(), 0)
+app.js (0, [], set(), 0)
+7e0af53 T8: example button, counts and an invalid-only filter [trailers:]
+
+ README.md                                          |   2 +-
+ .../002-2026-12-24-project-status-and-next-task.md | 422 ++++++++++++++++++++-
+ ai-chats/README.md                                 |   2 +-
+ ...2-2026-12-24-project-status-and-next-task-6.png | Bin 0 -> 116369 bytes
+ ...2-2026-12-24-project-status-and-next-task-7.png | Bin 0 -> 177222 bytes
+ ...2-2026-12-24-project-status-and-next-task-8.png | Bin 0 -> 327071 bytes
+ ...2-2026-12-24-project-status-and-next-task-9.png | Bin 0 -> 244300 bytes
+ app.js                                             |  52 ++-
+ docs/HLD.md                                        |   2 +
+ docs/TASKS.md                                      |  12 +-
+ index.html                                         |   2 +
+ style.css                                          |   8 +-
+ 12 files changed, 490 insertions(+), 12 deletions(-)
+## main...origin/main [ahead 1]
+```
+
+## Reply · 2026-12-24 07:22:41
+
+T8 is done and committed as `7e0af53`. **It isn't live yet**, because you didn't ask me to push this time.
+
+**What's new**
+- **"Try an example":** one click fills the box with five mixed numbers and checks them. The button hides while the box has text, so it can't replace someone's list.
+- **Counts:** a line above the cards, such as "5 checked: 2 valid, 1 to review, 2 invalid". "To review" means the cards marked "Valid, see note".
+- **"Show invalid only":** this checkbox appears only when something is invalid. It switches off at each new check, so no result is hidden by surprise.
+
+**Checks** (in Chrome on this Mac, at 375px and 1280px)
+- All three extras work, and nothing scrolls sideways.
+- All 37 inputs still match SPEC.md, and all 114 tests pass.
+- With 1,000 lines, the counts are right and the filter takes about 3 ms.
+- The private-details check found nothing new.
+
+**Screenshots**
+- [Start, 375px](ai-chats/files/002-2026-12-24-project-status-and-next-task-6.png)
+- [Example, 375px](ai-chats/files/002-2026-12-24-project-status-and-next-task-7.png)
+- [Invalid only, 1280px](ai-chats/files/002-2026-12-24-project-status-and-next-task-8.png)
+- [Start, 1280px](ai-chats/files/002-2026-12-24-project-status-and-next-task-9.png)
+
+**T7 is still open.** I recorded that your phone check went fine, but nobody new has tried the page yet. A two-minute video call or sending someone the link would do, any time before Saturday 26 December, 11:59 pm.
+
+**Next:** T9 (CSV export and a privacy note) is optional. I'd skip the CSV export, add only the one-line privacy note, and then move on to the README and video, because the project won't be reviewed without the video.
+
+Want me to push T8 to GitHub so it goes live?
+
+## Prompt · 2026-12-24 07:26:33
+
+```text
+
+
+<pasted_content id="f53e">
+Before pushing, one problem: company cards with parts don't show the full number,
+so I can't tell which number a card is for, or copy it. Show it on every card.
+
+Skip the CSV export. From T9 do only the one-line privacy note, and make sure
+what it says is true. Then commit (no Co-Authored-By line), check the saved chats
+for private details, and push.
+</pasted_content id="f53e">
+
+```
+
+## Reply · 2026-12-24 07:26:41
+
+You're right: the number is only shown in pieces on those cards. I'll put the full number at the top of every card. For the privacy note, I'll first check the code for anything that sends or stores text, then record network traffic while the page is in use.
+
+## Tool call: Bash · 2026-12-24 07:26:53
+
+**command**
+
+```text
+echo "send/store code:"; grep -nE 'fetch|XMLHttp|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|cookie|serviceWorker|import|https?://|<form|<iframe|<img|url\(' index.html app.js validator.js style.css || echo none
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('app.js',[('''  // An LLPIN, a CIN of the wrong length and a line we do not recognise have no parts,
+  // so the number comes first. A line we do not recognise is shown as it was pasted.
+  if (row.parts.length === 0) {
+    const text = row.kind === "unknown" ? row.input.trim() : row.number;
+    item.append(element("p", shorten(text), "code"));
+  }
+''','''  // The whole number, in one piece so it can be copied.
+  // A line we do not recognise is shown as it was pasted.
+  const number = row.kind === "unknown" ? row.input.trim() : row.number;
+  item.append(element("p", shorten(number), "code"));
+''')])
+edit('index.html',[('''It does not prove the company exists.</p>
+''','''It does not prove the company exists.</p>
+      <p class="small">The numbers you paste stay in your browser. This page does not send them anywhere.</p>
+''')])
+S="/private/tmp/claude-501/s/701552538137/scratchpad/"
+for f in("t7.py","t7local.py","t8.py"):
+    s=open(S+f).read()
+    s=s.replace('x=json.loads(x)\n','x=json.loads(x)\n            if x.get("method")=="Network.requestWillBeSent": reqs.append(x["params"]["request"]["url"])\n',1).replace('buf=b"";n=0','buf=b"";n=0;reqs=[]',1)
+    if f!="t8.py":
+        # every card of every input must show its own full number
+        s=s.replace("    return js(READ)\n",'''    out=js(READ)
+    lines=text.split("\\n")
+    for r in out:
+        src=lines[int(r["line"][5:])-1]; j="".join(r["parts"][k][0] for k in r["parts"]) if r["parts"] else None
+        if j: assert r["code"]==j and r["code"] in re.sub(r"[^A-Z0-9]","",src.upper()),(r["code"],src)
+        else: assert r["code"],src
+        seen[0]+=1
+    return out
+''').replace("import time, os,","import re, time, os,").replace("rows=[]\ndef add","seen=[0]\nrows=[]\ndef add").replace('print(f"== {W}px:','print(seen[0],"cards all show their number");print(f"== {W}px:')
+    s=s.replace('go("",W)','c("Network.enable");go("",W);js("new Promise(r=>setTimeout(r,1000))");loaded=len(reqs);print("requests while loading:",[u.split("/")[-1] for u in reqs])',1)
+    if f!="t8.py": s=s.replace('print(seen[0]','js("new Promise(r=>setTimeout(r,1500))");print("requests after loading, during all checks:",reqs[loaded:]);print(seen[0]')
+    else:
+        s=s.replace('go("../tests.html" if 0','''run(B+"\\nAAA-1234"); x,y=js("(()=>{const e=document.querySelector('p.code');const r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return[q.x+40,q.y+q.height/2]})()")
+for k in(1,2):
+    for t in("mousePressed","mouseReleased"): c("Input.dispatchMouseEvent",type=t,x=x,y=y,button="left",clickCount=k)
+g=js("getSelection().toString().trim()"); ok("double-click selects the whole number to copy",g==B,g)
+js("invalidOnly.click()") if 0 else None
+js("new Promise(r=>setTimeout(r,1500))"); ok("N6 no requests after loading",reqs[loaded:]==[],reqs[loaded:])
+go("../tests.html" if 0''')
+    open(S+f,"w").write(s)
+E
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+for w in 375 1280; do for t in t8 t7local; do (perl -e 'alarm 55; exec @ARGV' python3 $S/$t.py $w > $S/$t-$w.txt 2>&1) & done; done; wait
+for w in 375 1280; do grep -vE '^PASS|^ ?[0-9]+ .* match ' $S/t8-$w.txt; grep -c ^PASS $S/t8-$w.txt; grep -E 'double|N6|unit' $S/t8-$w.txt; grep -E '^==|MISMATCH|Error|request|cards all' $S/t7local-$w.txt; done
+```
+
+**description**
+
+```text
+Show full numbers, add the privacy note, and test everything in parallel
+```
+
+**timeout**
+
+```json
+75000
+```
+
+## Result: Bash · 2026-12-24 07:26:53
+
+```text
+send/store code:
+none
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t8.py", line 17
+    if x.get("method")=="Network.requestWillBeSent": reqs.append(x["params"]["request"]["url"])
+IndentationError: unexpected indent
+0
+    if x.get("method")=="Network.requestWillBeSent": reqs.append(x["params"]["request"]["url"])
+IndentationError: unexpected indent
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t8.py", line 17
+    if x.get("method")=="Network.requestWillBeSent": reqs.append(x["params"]["request"]["url"])
+IndentationError: unexpected indent
+0
+    if x.get("method")=="Network.requestWillBeSent": reqs.append(x["params"]["request"]["url"])
+IndentationError: unexpected indent
+```
+
+## Reply · 2026-12-24 07:26:55
+
+That's an indentation slip in my test script. I'll fix it and rerun.
+
+## Tool call: Bash · 2026-12-24 07:26:58
+
+**command**
+
+```text
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+sed -i '' 's/^ *if x.get("method")=="Network/        if x.get("method")=="Network/' $S/t7.py $S/t7local.py $S/t8.py
+for w in 375 1280; do for t in t8 t7local; do (perl -e 'alarm 55; exec @ARGV' python3 $S/$t.py $w > $S/$t-$w.txt 2>&1) & done; done; wait
+for w in 375 1280; do echo "--- $w"; grep -vE '^PASS' $S/t8-$w.txt; grep -c ^PASS $S/t8-$w.txt; grep -E 'double|N6|unit' $S/t8-$w.txt; grep -E '^==|MISMATCH|Error|request|cards all' $S/t7local-$w.txt; done
+```
+
+**description**
+
+```text
+Rerun all page checks at both widths in parallel
+```
+
+**timeout**
+
+```json
+75000
+```
+
+## Result: Bash · 2026-12-24 07:27:04
+
+```text
+--- 375
+requests while loading: ['index.html', 'style.css', 'validator.js', 'app.js']
+== 375px failures: 0
+21
+PASS double-click selects the whole number to copy L17110MH1973PLC019786
+PASS N6 no requests after loading []
+PASS unit tests 114 of 114 tests passed
+requests while loading: ['index.html', 'style.css', 'validator.js', 'app.js']
+requests after loading, during all checks: []
+1051 cards all show their number
+== 375px: 37 inputs, 56 checks, mismatches: []; wrong expectation caught: True
+--- 1280
+requests while loading: ['index.html', 'style.css', 'validator.js', 'app.js']
+== 1280px failures: 0
+21
+PASS double-click selects the whole number to copy L17110MH1973PLC019786
+PASS N6 no requests after loading []
+PASS unit tests 114 of 114 tests passed
+requests while loading: ['index.html', 'style.css', 'validator.js', 'app.js']
+requests after loading, during all checks: []
+1051 cards all show their number
+== 1280px: 37 inputs, 56 checks, mismatches: []; wrong expectation caught: True
+```
+
+## Reply · 2026-12-24 07:27:06
+
+Everything passes. All 1,051 cards show their own number, and no requests were made after loading. I'll check how it looks.
+
+## Tool call: Read · 2026-12-24 07:27:06
+
+**file_path**
+
+```text
+/private/tmp/claude-501/s/701552538137/scratchpad/t8-example-375.png
+```
+
+## Result: Read · 2026-12-24 07:27:06
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-10.png)
+
+## Tool call: Read · 2026-12-24 07:27:07
+
+**file_path**
+
+```text
+/private/tmp/claude-501/s/701552538137/scratchpad/t8-start-375.png
+```
+
+## Result: Read · 2026-12-24 07:27:07
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-11.png)
+
+## Tool call: Read · 2026-12-24 07:27:07
+
+**file_path**
+
+```text
+/private/tmp/claude-501/s/701552538137/scratchpad/t8-filter-1280.png
+```
+
+## Result: Read · 2026-12-24 07:27:07
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-12.png)
+
+## Tool call: Bash · 2026-12-24 07:27:08
+
+**command**
+
+```text
+grep -n 'N5\|N6\|T9\|CSV\|rivacy' docs/*.md README.md | cut -c1-260; sed -n 1,25p docs/DECISIONS.md
+```
+
+**description**
+
+```text
+Find docs that mention CSV and the privacy note
+```
+
+## Result: Bash · 2026-12-24 07:27:08
+
+```text
+docs/HLD.md:87:| CSV export (N5) | **If time.** Useful to CAs, but not needed to judge the page |
+docs/HLD.md:88:| Privacy note (N6) | **If time.** One line, and true: there is no server and no outside font or script |
+docs/SPEC.md:60:| N5 | CSV export, if time allows | Opens correctly in Excel |
+docs/SPEC.md:61:| N6 | Note that nothing leaves the browser, if time allows | Network tab shows no request after loading |
+docs/TASKS.md:3:Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your review. Must-haves total **3 h 15 min**; T8 and T9 are extra.
+docs/TASKS.md:15:| [ ] | **T9 If time:** CSV export, then privacy note | `index.html`, `app.js` | N5, N6 | CSV opens in Excel; no network requests after loading | 15 min |
+docs/TASKS.md:22:**If time runs short:** drop T9, then T8. Never drop T12 or T13: without them the project is not reviewed.
+docs/TASKS.md:26:Next task: **T9**, if there is time. **T7** is still open. Work is on `main`. A push updates the live page.
+# Decisions
+
+Real decisions only, newest first. Copy the template for each one.
+
+<!--
+## D1: short title (date)
+- Question:
+- Options:
+- Chosen, and by whom:
+- Why:
+-->
+
+## D5: number first on cards without parts (24 December 2026)
+- **Question:** on LLP and wrong-length cards, the message came before the number it was about.
+- **Chosen by Lokesh:** show the number first, then the message. Claude did the same for lines that are not recognised, so all cards without parts match.
+
+## D4: take the style from FileSure's careers page (24 December 2026)
+- **Question:** the page looked plain. What should it look like?
+- **Who suggested what:** the second Claude chat spotted that the page looked plain. Lokesh asked for FileSure's style. His filesure.in screenshot did not reach Claude, so Claude used the FileSure careers page shown in the brief.
+- **Chosen:** white header, light grey page, rounded white cards and purple buttons. No logo and no outside fonts. Claude suggested a darker purple (`#7e4794`) so white text is easy to read.
+
+## D3: move to the results, and make cards shorter (24 December 2026)
+- **Question:** most results were below the screen, and phone cards were very tall.
+- **Who suggested what:** the second Claude chat, which reviewed screenshots, spotted both problems. Claude suggested a shorter paste box, moving to the results after a check, and putting meanings under the parts instead of in a separate list. Lokesh approved, as long as listing, state, year and type stay easy to read at 375px.
+- **Result:** a valid company card at 375px went from about 234px to 152px. Claude's first version was still 227px, so it was tightened.
+```
+
+## Reply · 2026-12-24 07:27:11
+
+It looks right: every card now starts with its full number. I'll update the docs, commit, scan the chats, push, and run the whole check again on the live page.
+
+## Tool call: Bash · 2026-12-24 07:27:23
+
+**command**
+
+```text
+set -e
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('docs/DECISIONS.md',[('## D5: number first','''## D7: privacy note yes, CSV export no (24 December 2026)
+- **Question:** which of the two "if time" extras should we build?
+- **Who suggested what:** Claude suggested skipping the CSV export and adding only the privacy note.
+- **Chosen by Lokesh:** the same, as long as the note is true. Claude checked: the code has nothing that sends or stores text, and Chrome made no requests after loading while all 37 inputs were checked.
+
+## D6: the full number on every card (24 December 2026)
+- **Question:** company cards split into parts did not show the whole number, so you could not tell which number a card was for, or copy it.
+- **Chosen by Lokesh:** show it on every card. It comes first, as in D5.
+- **Cost:** a valid company card at 375px is about 181px tall, up from 152px (D3).
+
+## D5: number first''')])
+edit('docs/HLD.md',[
+('and the line number. Then any problems or notes','and the line number. Then the full number in one piece, so it can be copied. Then any problems or notes'),
+(' Cards without parts (LLPIN, wrong length, not recognised) show the number first, then the message.',''),
+('| CSV export (N5) | **If time.** Useful to CAs, but not needed to judge the page |','| CSV export (N5) | **No.** Useful to CAs, but not needed to judge the page (D7) |'),
+('| Privacy note (N6) | **If time.** One','| Privacy note (N6) | **Yes.** One'),
+])
+edit('docs/SPEC.md',[('| N5 | CSV export, if time allows |','| N5 | CSV export: skipped (D7) |'),('leaves the browser, if time allows','leaves the browser')])
+edit('docs/TASKS.md',[
+('| [ ] | **T9 If time:** CSV export, then privacy note | `index.html`, `app.js` | N5, N6 | CSV opens in Excel; no network requests after loading |','| [x] | **T9 If time:** privacy note. CSV export skipped (D7) | `index.html` | N6 | No network requests after loading |'),
+('Next task: **T9**, if there is time. **T7**','Next task: **T10**. **T7**'),
+])
+E
+python3 scripts/save_chats.py | sed -n 1,2p
+python3 - <<'E'
+import re,glob
+words=[w.strip().lower() for w in open('.private-words') if w.strip()]
+known={'919136979390','9136979390','971505235779'}
+for f in glob.glob('ai-chats/*.md')+glob.glob('docs/*.md')+['README.md','app.js','index.html']:
+    t=open(f).read()
+    ph={x for x in re.findall(r'\+\d[\d ]{9,}\d|(?<![\w.-])[6-9]\d{4}[ -]?\d{5}(?![\w-])',t) if re.sub(r'\D','',x) not in known}
+    n=(sum(w in t.lower() for w in words),re.findall(r'[\w.+-]+@[\w-]+\.\w{2,}',t),ph,len(re.findall(r'/Users/[A-Za-z]\w+',t)))
+    print(f,n); assert n==(0,[],set(),0),'private detail found'
+E
+git add app.js index.html docs ai-chats
+git commit -q -F - <<'M'
+T9: full number on every card, and a privacy note
+
+- app.js: cards split into parts now show the whole number first, so you can
+  see which number a card is for and copy it.
+- index.html: one line saying pasted numbers stay in the browser. Checked: no
+  code sends or stores them, and no requests are made after loading.
+- CSV export skipped. DECISIONS.md (D6, D7), SPEC.md, HLD.md and TASKS.md updated.
+- ai-chats: latest chat saved and checked for private details.
+M
+git push -q origin main; git log -2 --format='%h %s [trailers:%(trailers)]'; h=$(git rev-parse HEAD)
+for i in $(seq 1 14); do s=$(gh api "repos/lokifergusion9/cin-checker/actions/runs?head_sha=$h" --jq '.workflow_runs[0]|"\(.status) \(.conclusion)"' || true); case "$s" in completed*) break;; esac; sleep 3; done; echo "deploy: $s"
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+for f in index.html app.js style.css validator.js; do (curl -s -m 8 "https://lokifergusion9.github.io/cin-checker/$f?v=$h" | cmp -s - $f && echo "$f live = local" || echo "$f DIFFERENT") & done
+for w in 375 1280; do (perl -e 'alarm 50; exec @ARGV' python3 $S/t7.py $w 2>&1 | grep -E '^==|MISMATCH|Error|request|cards all') & done
+wait; git status -sb
+```
+
+**description**
+
+```text
+Commit, scan, push, then check the live page at both widths
+```
+
+**timeout**
+
+```json
+120000
+```

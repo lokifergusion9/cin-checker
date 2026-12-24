@@ -10,6 +10,16 @@ Real decisions only, newest first. Copy the template for each one.
 - Why:
 -->
 
+## D7: privacy note yes, CSV export no (24 December 2026)
+- **Question:** which of the two "if time" extras should we build?
+- **Who suggested what:** Claude suggested skipping the CSV export and adding only the privacy note.
+- **Chosen by Lokesh:** the same, as long as the note is true. Claude checked: the code has nothing that sends or stores text, and Chrome made no requests after loading while all 37 inputs were checked.
+
+## D6: the full number on every card (24 December 2026)
+- **Question:** company cards split into parts did not show the whole number, so you could not tell which number a card was for, or copy it.
+- **Chosen by Lokesh:** show it on every card. It comes first, as in D5.
+- **Cost:** a valid company card at 375px is about 181px tall, up from 152px (D3).
+
 ## D5: number first on cards without parts (24 December 2026)
 - **Question:** on LLP and wrong-length cards, the message came before the number it was about.
 - **Chosen by Lokesh:** show the number first, then the message. Claude did the same for lines that are not recognised, so all cards without parts match.
