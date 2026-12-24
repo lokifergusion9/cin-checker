@@ -13,7 +13,7 @@ Real mistakes only, newest first. Copy the template for each one.
 
 ## M4: company cards lost their full number (24 December 2026)
 - **What the AI did:** in T5, Claude split each CIN into six parts and stopped showing the whole number on those cards. Before T5, every card had it.
-- **How it was caught, and by whom:** not by Claude, although it looked at screenshots of these cards in T5, T6 and T8. I told it about the problem before T8 was pushed.
+- **How it was caught, and by whom:** not by Claude, although it looked at screenshots of these cards in T5, T6 and T8. The second Claude chat spotted the problem, and I passed it on before T8 was pushed.
 - **What was wrong:** you could not tell at a glance which number a card was for, or copy it.
 - **The fix:** every card now starts with its number (decision D6). Claude then checked 1,051 cards at each screen width.
 - **Where to see it:** `card` in `app.js`; it went missing in commit `731c2d1` and came back in `0231cf9`.

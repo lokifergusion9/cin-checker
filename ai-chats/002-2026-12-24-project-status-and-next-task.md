@@ -3,7 +3,7 @@
 
 - Session: `60b40bfe-868c-424b-8c56-f286725920c2`
 - Started: 2026-12-24 07:00 +0530
-- Prompts: 8
+- Prompts: 9
 
 ## Prompt · 2026-12-24 07:00:50
 
@@ -4367,4 +4367,253 @@ Finish README and logs, scan, commit, push and verify
 
 ```json
 90000
+```
+
+## Result: Bash · 2026-12-24 07:30:14
+
+```text
+all README links exist
+italic placeholders: ['_Copy of the planning session to add_']
+Saved 1 changed file(s) in ai-chats/
+  002-2026-12-24-project-status-and-next-task.md
+private details: nothing new
+M  README.md
+M  ai-chats/002-2026-12-24-project-status-and-next-task.md
+M  ai-chats/README.md
+A  ai-chats/files/002-2026-12-24-project-status-and-next-task-13.png
+A  ai-chats/files/002-2026-12-24-project-status-and-next-task-14.png
+M  docs/AI_MISTAKES.md
+M  docs/TASKS.md
+A  docs/screenshots/laptop.png
+A  docs/screenshots/phone.png
+cf9d023 T10: finish the README and log two more AI mistakes [trailers:]
+README.md public = local
+docs/screenshots/phone.png public = local
+docs/screenshots/laptop.png public = local
+repo page signed out: 200
+deploy: completed success
+validator.js live = local
+index.html live = local
+style.css live = local
+app.js live = local
+## main...origin/main
+```
+
+## Reply · 2026-12-24 07:30:22
+
+T10 is done and pushed as `cf9d023`, with no Co-Authored-By line. The deploy succeeded, and the repo opens without signing in. No page code changed.
+
+**[README.md](README.md)**
+- **Live link and screenshots:** I took new laptop and phone screenshots from the live page, showing the "Try an example" numbers.
+- **Three decisions in short:** marking only the wrong part, your "Valid, see note" wording, and skipping the CSV export.
+- **Four AI mistakes in short:** each says how it was caught, with a link to the full log.
+- **Still to add:** only the planning session copy. I also removed the "Work in progress" line.
+
+**Two new entries in [AI_MISTAKES.md](docs/AI_MISTAKES.md)**, both checked against the git history:
+- **M3:** I pushed a saved chat that stopped the site from updating. I caught it by comparing the live files with yours.
+- **M4:** when I split company cards into parts in T5, I dropped the full number. I missed it in my own screenshots, and you told me about it.
+
+**Please check:** M4 is written in your voice and says "I told it about the problem". If the second Claude chat spotted it first, tell me and I'll correct M4, D6 and the README.
+
+**Private details:** the check found nothing new in the saved chats or docs.
+
+**What's left before Saturday 26 December, 11:59 pm IST**
+1. **T11:** explain each file aloud and make one small change yourself. I can quiz you, but the change should be yours.
+2. **T12:** the video, under 10 minutes, with your screen, face and voice. M4 would work well as the AI mistake, because you can show the card before and after.
+3. **T13:** add the planning session copy.
+4. **T7:** one new person tries the page.
+5. **T14:** submit.
+
+Two questions are also still open: what comes after "Do you understand what you built?" in the brief, and your email to FileSure about the labels in the saved chats.
+
+## Prompt · 2026-12-24 07:31:47
+
+```text
+
+
+<pasted_content id="f53e">
+Correct the credits. The full-number problem (M4, D6), number first (D5), the
+"Valid, see note" wording (D2) and the split-CIN idea (D1) all came from my
+second Claude chat, which drafted most of my prompts. I approved them and passed
+them on. Fix DECISIONS.md, AI_MISTAKES.md and README, then commit and push.
+</pasted_content id="f53e">
+
+```
+
+## Reply · 2026-12-24 07:31:51
+
+I'll correct each of those entries, and check the other docs for the same wrong credits.
+
+## Tool call: Bash · 2026-12-24 07:31:58
+
+**command**
+
+```text
+set -e
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('docs/DECISIONS.md',[
+('Real decisions only, newest first. Copy the template for each one.\n','''Real decisions only, newest first. Copy the template for each one.
+
+"The second Claude chat" is a separate chat that Lokesh used for planning and review. It drafted most of his prompts. He approved them and passed them on to Claude Code.
+'''),
+('- **Chosen by Lokesh:** show it on every card. It comes first, as in D5.','''- **Who suggested what:** the second Claude chat spotted the problem and suggested showing the number on every card. Lokesh approved it and passed it on.
+- **Chosen:** the full number on every card. It comes first, as in D5.'''),
+('- **Chosen by Lokesh:** show the number first, then the message. Claude did','''- **Who suggested what:** the second Claude chat suggested it. Lokesh approved it and passed it on.
+- **Chosen:** show the number first, then the message. Claude Code did'''),
+('"Valid, see note" (Lokesh\'s).','"Valid, see note" (the second Claude chat\'s).'),
+('- **Chosen by Lokesh:** "Valid, see note".','- **Chosen:** "Valid, see note". Lokesh approved it and passed it on.'),
+('Splitting it into labelled parts with the wrong one highlighted was in Lokesh\'s first planning message, and he put it first. Claude suggested','Splitting it into labelled parts with the wrong one highlighted was also its idea. It was in the first planning message, which Lokesh approved and passed on. Claude Code suggested'),
+])
+edit('docs/AI_MISTAKES.md',[
+('I told it about the problem before T8 was pushed.','The second Claude chat spotted the problem, and I passed it on before T8 was pushed.'),
+])
+edit('README.md',[
+('A separate Claude Code session helped plan the approach and prompts, reviewed the code','A separate Claude Code session helped plan the approach, drafted most of the prompts, which Lokesh approved and passed on, reviewed the code'),
+('- **Mark only the wrong part.** A CIN','- **Mark only the wrong part.** This was the second Claude chat\'s idea. A CIN'),
+('The AI suggested "Check this". Lokesh chose the other wording, because the number is still valid.','Claude Code suggested "Check this". The second Claude chat suggested the other wording, because the number is still valid, and Lokesh approved it.'),
+('Lokesh had it put back on every card.','The second Claude chat caught it, and Lokesh passed it on.'),
+])
+E
+git diff README.md docs | grep '^[+-]'
+echo "== other credits"; grep -nE "Lokesh|your order|second Claude|planning" README.md docs/*.md | cut -c1-330
+```
+
+**description**
+
+```text
+Correct the credits and look for others
+```
+
+## Result: Bash · 2026-12-24 07:31:58
+
+```text
+--- a/README.md
++++ b/README.md
+-Built with Claude Code. A separate Claude Code session helped plan the approach and prompts, reviewed the code (it found mistake M2) and wrote the page (task T3).
++Built with Claude Code. A separate Claude Code session helped plan the approach, drafted most of the prompts, which Lokesh approved and passed on, reviewed the code (it found mistake M2) and wrote the page (task T3).
+-- **Mark only the wrong part.** A CIN is split into six labelled parts, and only the wrong one is red. If the length is wrong, it is not split, because we cannot tell which character is missing.
+-- **"Valid, see note" instead of "Check this".** The AI suggested "Check this". Lokesh chose the other wording, because the number is still valid.
++- **Mark only the wrong part.** This was the second Claude chat's idea. A CIN is split into six labelled parts, and only the wrong one is red. If the length is wrong, it is not split, because we cannot tell which character is missing.
++- **"Valid, see note" instead of "Check this".** Claude Code suggested "Check this". The second Claude chat suggested the other wording, because the number is still valid, and Lokesh approved it.
+-- It stopped showing the full number on company cards when it split them into parts. Lokesh had it put back on every card.
++- It stopped showing the full number on company cards when it split them into parts. The second Claude chat caught it, and Lokesh passed it on.
+--- a/docs/AI_MISTAKES.md
++++ b/docs/AI_MISTAKES.md
+-- **How it was caught, and by whom:** not by Claude, although it looked at screenshots of these cards in T5, T6 and T8. I told it about the problem before T8 was pushed.
++- **How it was caught, and by whom:** not by Claude, although it looked at screenshots of these cards in T5, T6 and T8. The second Claude chat spotted the problem, and I passed it on before T8 was pushed.
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
++"The second Claude chat" is a separate chat that Lokesh used for planning and review. It drafted most of his prompts. He approved them and passed them on to Claude Code.
++
+-- **Chosen by Lokesh:** show it on every card. It comes first, as in D5.
++- **Who suggested what:** the second Claude chat spotted the problem and suggested showing the number on every card. Lokesh approved it and passed it on.
++- **Chosen:** the full number on every card. It comes first, as in D5.
+-- **Chosen by Lokesh:** show the number first, then the message. Claude did the same for lines that are not recognised, so all cards without parts match.
++- **Who suggested what:** the second Claude chat suggested it. Lokesh approved it and passed it on.
++- **Chosen:** show the number first, then the message. Claude Code did the same for lines that are not recognised, so all cards without parts match.
+-- **Options:** "Valid format, with a note" (before), "Check this" (Claude's suggestion), "Valid, see note" (Lokesh's).
+-- **Chosen by Lokesh:** "Valid, see note".
++- **Options:** "Valid format, with a note" (before), "Check this" (Claude's suggestion), "Valid, see note" (the second Claude chat's).
++- **Chosen:** "Valid, see note". Lokesh approved it and passed it on.
+-- **Who suggested what:** the second Claude chat spotted that the live page still showed the CIN as one long string. Splitting it into labelled parts with the wrong one highlighted was in Lokesh's first planning message, and he put it first. Claude suggested quiet colours for correct parts, the word "Wrong" on the wrong one, and not splitting a CIN of the wrong length.
++- **Who suggested what:** the second Claude chat spotted that the live page still showed the CIN as one long string. Splitting it into labelled parts with the wrong one highlighted was also its idea. It was in the first planning message, which Lokesh approved and passed on. Claude Code suggested quiet colours for correct parts, the word "Wrong" on the wrong one, and not splitting a CIN of the wrong length.
+== other credits
+README.md:26:Built with Claude Code. A separate Claude Code session helped plan the approach, drafted most of the prompts, which Lokesh approved and passed on, reviewed the code (it found mistake M2) and wrote the page (task T3).
+README.md:28:- Chats: [ai-chats/](ai-chats/). _Copy of the planning session to add_
+README.md:31:- **Mark only the wrong part.** This was the second Claude chat's idea. A CIN is split into six labelled parts, and only the wrong one is red. If the length is wrong, it is not split, because we cannot tell which character is missing.
+README.md:32:- **"Valid, see note" instead of "Check this".** Claude Code suggested "Check this". The second Claude chat suggested the other wording, because the number is still valid, and Lokesh approved it.
+README.md:37:- It rejected correct numbers with ordinary text around them, such as `CIN No:` or a full stop. A second Claude chat caught it.
+README.md:38:- It stopped showing the full number on company cards when it split them into parts. The second Claude chat caught it, and Lokesh passed it on.
+README.md:43:The planning session is added by hand. Personal content in it that has nothing to do with this project is labelled as removed.
+docs/AI_MISTAKES.md:16:- **How it was caught, and by whom:** not by Claude, although it looked at screenshots of these cards in T5, T6 and T8. The second Claude chat spotted the problem, and I passed it on before T8 was pushed.
+docs/AI_MISTAKES.md:30:- **How it was caught, and by whom:** not by me alone. A second Claude chat, which I use to plan and review this project, ran `validator.js` on extra inputs and found these five. I passed them to Claude in VS Code as lines to run before T2: `CIN L17110MH1973PLC019786`, `CIN No: L17110MH1973PLC019786`, `L17
+docs/DECISIONS.md:5:"The second Claude chat" is a separate chat that Lokesh used for planning and review. It drafted most of his prompts. He approved them and passed them on to Claude Code.
+docs/DECISIONS.md:18:- **Chosen by Lokesh:** the same, as long as the note is true. Claude checked: the code has nothing that sends or stores text, and Chrome made no requests after loading while all 37 inputs were checked.
+docs/DECISIONS.md:22:- **Who suggested what:** the second Claude chat spotted the problem and suggested showing the number on every card. Lokesh approved it and passed it on.
+docs/DECISIONS.md:28:- **Who suggested what:** the second Claude chat suggested it. Lokesh approved it and passed it on.
+docs/DECISIONS.md:33:- **Who suggested what:** the second Claude chat spotted that the page looked plain. Lokesh asked for FileSure's style. His filesure.in screenshot did not reach Claude, so Claude used the FileSure careers page shown in the brief.
+docs/DECISIONS.md:38:- **Who suggested what:** the second Claude chat, which reviewed screenshots, spotted both problems. Claude suggested a shorter paste box, moving to the results after a check, and putting meanings under the parts instead of in a separate list. Lokesh approved, as long as listing, state, year and type stay ea
+docs/DECISIONS.md:43:- **Who spotted the problem:** the second Claude chat, which said the three results were not clear at a glance.
+docs/DECISIONS.md:44:- **Options:** "Valid format, with a note" (before), "Check this" (Claude's suggestion), "Valid, see note" (the second Claude chat's).
+docs/DECISIONS.md:45:- **Chosen:** "Valid, see note". Lokesh approved it and passed it on.
+docs/DECISIONS.md:50:- **Who suggested what:** the second Claude chat spotted that the live page still showed the CIN as one long string. Splitting it into labelled parts with the wrong one highlighted was also its idea. It was in the first planning message, which Lokesh approved and passed on. Claude Code suggested quiet colour
+docs/HLD.md:79:## Ideas, in your order
+docs/SPEC.md:36:| R15 | **Every** AI chat, **unedited**, in the repo with a link to the folder | Compare `ai-chats/` with the list of sessions, including the separate planning session; see decision 1 |
+docs/SPEC.md:117:1. **Unedited chats.** Labels stay for private details only, and the README explains this. Lokesh will ask FileSure by email.
+docs/SPEC.md:119:3. **Other chats.** A separate Claude Code session was used for planning and prompts. Lokesh adds a copy at T13, with unrelated personal content labelled as removed (R15).
+docs/TASKS.md:19:| [ ] | **T13 AI chats:** save this chat, add a copy of the separate planning session, link the folder | `ai-chats/`, `README.md` | R15, R21 | Every session is there, checked for private details, and pushed | 5 min |
+docs/TASKS.md:26:Next task: **T11**. The only README gap is the planning session copy (T13). **T7** is still open. Work is on `main`. A push updates the live page.
+docs/TASKS.md:30:- Done: Lokesh tried it on their own phone, before T8 was added. The results were right and nothing was awkward.
+docs/TASKS.md:38:- A number next to other words, such as a company name from the next Excel column, is Invalid. We kept this strict on purpose; Lokesh has not confirmed it.
+docs/TASKS.md:47:**Waiting for Lokesh**
+docs/TASKS.md:50:- The copy of the planning session (T13).
+docs/TASKS.md:52:**Before every push that includes `ai-chats/`:** check the files for private details, including other people's. `.private-words` exists only on Lokesh's Mac, so the script must run there.
+```
+
+## Reply · 2026-12-24 07:32:02
+
+All the named entries are fixed, and no other doc credits you for these. I'll make two of the new sentences easier to read, then commit and push.
+
+## Tool call: Bash · 2026-12-24 07:32:10
+
+**command**
+
+```text
+set -e
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('README.md',[('A separate Claude Code session helped plan the approach, drafted most of the prompts, which Lokesh approved and passed on, reviewed the code (it found mistake M2) and wrote the page (task T3).',
+'A separate Claude Code session, called "the second Claude chat" below, helped plan the approach, reviewed the code (it found mistakes M2 and M4) and wrote the page (task T3). It also drafted most of the prompts. Lokesh approved them and passed them on.')])
+edit('docs/DECISIONS.md',[('It drafted most of his prompts. He approved them and passed them on to Claude Code.','It drafted most of the prompts. Lokesh approved them and passed them on to Claude Code.')])
+E
+python3 scripts/save_chats.py | sed -n 1,2p
+python3 - <<'E'
+import re,glob
+words=[w.strip().lower() for w in open('.private-words') if w.strip()]
+known={'919136979390','9136979390','971505235779'}
+for f in glob.glob('ai-chats/*.md')+glob.glob('docs/*.md')+['README.md']:
+    t=open(f).read()
+    ph={x for x in re.findall(r'\+\d[\d ]{9,}\d|(?<![\w.-])[6-9]\d{4}[ -]?\d{5}(?![\w-])',t) if re.sub(r'\D','',x) not in known}
+    n=(sum(w in t.lower() for w in words),re.findall(r'[\w.+-]+@[\w-]+\.\w{2,}',t),ph,len(re.findall(r'/Users/[A-Za-z]\w+',t)))
+    assert n==(0,[],set(),0),(f,n)
+print('private details: nothing new')
+E
+git add README.md docs ai-chats; git status --short
+git commit -q -F - <<'M'
+Correct who suggested what in the decisions and mistakes
+
+The second Claude chat, which drafted most of the prompts, came up with the
+split CIN (D1), the "Valid, see note" wording (D2) and number first (D5), and
+spotted the missing full number (D6, M4). Lokesh approved them and passed
+them on. DECISIONS.md, AI_MISTAKES.md and README.md now say so.
+
+ai-chats: latest chat saved and checked for private details.
+M
+git push -q origin main; git log -1 --format='%h %s [trailers:%(trailers)]'; h=$(git rev-parse HEAD); R=lokifergusion9/cin-checker
+for f in README.md docs/DECISIONS.md docs/AI_MISTAKES.md; do (curl -s -m 10 "https://raw.githubusercontent.com/$R/$h/$f" | cmp -s - $f && echo "$f public = local" || echo "$f DIFFERENT") & done
+(for i in $(seq 1 16); do s=$(gh api "repos/$R/actions/runs?head_sha=$h" --jq '.workflow_runs[0]|"\(.status) \(.conclusion)"' || true); case "$s" in completed*) break;; esac; sleep 3; done; echo "deploy: $s") &
+wait; git status -sb
+```
+
+**description**
+
+```text
+Polish wording, scan, commit, push and verify
+```
+
+**timeout**
+
+```json
+75000
 ```
