@@ -96,7 +96,7 @@ Not planned: checking that a company exists. That needs MCA data.
 | 20 | `AAA–1234` (long dash from Word) | Valid; dash read as a hyphen |
 | 21 | Invisible characters copied from a PDF or web page | Valid; ignored |
 | 22 | `CIN: L17110MH1973PLC019786` | Valid; label ignored |
-| 23 | Two numbers on one line | Invalid: put one number on each line |
+| 23 | Two numbers on one line | Invalid: more than one number; put each on its own line |
 | 24 | The same number twice | Both shown; the second is marked as a repeat |
 | 25 | Blank lines between numbers | Ignored |
 | 26 | `F01234` | Invalid: looks like a foreign company number (FCRN), not a CIN |
@@ -111,6 +111,10 @@ Not planned: checking that a company exists. That needs MCA data.
 | 35 | `1. L17110MH1973PLC019786` | Valid; list number ignored |
 | 36 | `LLPIN AAA-1234` | Valid; label ignored |
 | 37 | `L17110-MH-1973-PLC-019786` | Valid; hyphens ignored like spaces |
+| 38 | Three numbers on one line | Invalid: more than one number, not "two" |
+| 39 | Brackets around a number: `(…)`, `[…]`, `{…}`, `CIN (…)` | Valid; ignored |
+| 40 | A bullet before a number: `•`, `*`, `-` | Valid; ignored |
+| 41 | A company name before or after one number | Invalid: says there is other text, and shows it |
 
 ## Decisions on 24 December 2026
 

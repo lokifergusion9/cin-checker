@@ -9,6 +9,7 @@ const LLP_FACTS = "Not applicable, Not in the number, Not in the number, Not app
 const LLPIN_RULE = "An LLPIN has 3 letters and 4 digits, like AAA-1234.";
 const HYPHEN_NOTE = "An LLPIN is normally written with a hyphen, like AAA-1234.";
 const UNKNOWN = "This is not a CIN or LLPIN.";
+const MORE_THAN_ONE = "There is more than one number here. Put each one on its own line.";
 
 const results = []; // one { name, passed, details } per test
 
@@ -70,6 +71,19 @@ checkValid("#34 Full stop at the end", `${BRIEF}.`, BRIEF_FACTS);
 checkValid("#35 List number", `1. ${BRIEF}`, BRIEF_FACTS);
 checkValid("#36 LLPIN label", "LLPIN AAA-1234", LLP_FACTS);
 checkValid("#37 CIN with hyphens", "L17110-MH-1973-PLC-019786", BRIEF_FACTS);
+for (const [open, close] of ["()", "[]", "{}"]) {
+  checkValid(`#39 Inside ${open}${close}`, `${open}${BRIEF}${close}`, BRIEF_FACTS);
+}
+checkValid("#39 LLPIN in brackets", "(AAA-1234)", LLP_FACTS);
+checkValid("#39 Label inside brackets", `(CIN: ${BRIEF})`, BRIEF_FACTS);
+checkValid("#39 Label before brackets", `CIN (${BRIEF})`, BRIEF_FACTS);
+checkValid("#39 Label touching brackets", `CIN(${BRIEF})`, BRIEF_FACTS);
+checkValid("List number in brackets", `[1] ${BRIEF}`, BRIEF_FACTS);
+checkValid("List number and label", `1) CIN: ${BRIEF}`, BRIEF_FACTS);
+for (const bullet of ["•", "◦", "‣", "▪", "●", "○", "·", "\uF0B7", "*", "-", "–"]) {
+  checkValid(`#40 Bullet ${bullet}`, `${bullet} ${BRIEF}`, BRIEF_FACTS);
+}
+checkValid("#40 Bullet before an LLPIN", "• AAA-1234", LLP_FACTS);
 checkValid("LLPIN that starts with CIN keeps its letters", "CIN-1234", LLP_FACTS);
 
 // --- Correct format, with a note ---
@@ -108,12 +122,30 @@ check("A wrong part has no fact", factsOf(checkLine("X17110XX2027ABC019786", TOD
 checkInvalid("#19 Two letters", "AA-1234", [LLPIN_RULE]);
 checkInvalid("#19 Four letters", "AAAA-1234", [LLPIN_RULE]);
 checkInvalid("#19 Three digits", "AAA-123", [LLPIN_RULE]);
-checkInvalid("#23 Two numbers on one line", `${BRIEF} AAA-1234`,
-  ["There are two numbers here. Put each one on its own line."]);
+checkInvalid("#23 Two numbers on one line", `${BRIEF} AAA-1234`, [MORE_THAN_ONE]);
+checkInvalid("#38 Three numbers on one line", `${BRIEF}, AAA-1234, BBB-5678`, [MORE_THAN_ONE]);
+checkInvalid("Two CINs with spaces inside", "L17110 MH 1973 PLC 019786 U72900 TG 2015 PTC 043210", [MORE_THAN_ONE]);
 checkInvalid("#26 Foreign company number", "F01234", ["This looks like a foreign company number (FCRN), not a CIN."]);
 for (const text of ["hello", "12345", "😀", "<b>x</b>", "this is a long sentence"]) {
   checkInvalid(`#27 Not a number we check: ${text}`, text, [UNKNOWN]);
 }
+
+// --- Other text next to one number: say so, and show that text ---
+
+function checkOtherText(name, input, otherText) {
+  checkInvalid(name, input,
+    [`There is other text next to the number: "${otherText}". Put only the number on this line.`]);
+}
+checkOtherText("#41 Company name before", `Example Traders Ltd ${BRIEF}`, "Example Traders Ltd");
+checkOtherText("#41 Company name after a tab", `${BRIEF}\tExample Traders Ltd`, "Example Traders Ltd");
+checkOtherText("#41 Name before an LLPIN", "Example LLP AAA-1234", "Example LLP");
+checkOtherText("Text on both sides", `Example Ltd, ${BRIEF}, Mumbai`, "Example Ltd … Mumbai");
+checkOtherText("Name, number in brackets", `Example Ltd (${BRIEF})`, "Example Ltd");
+checkOtherText("Name, CIN with spaces inside", "Example Ltd L17110 MH 1973 PLC 019786", "Example Ltd");
+checkOtherText("Name, CIN in small letters", `Example Ltd ${BRIEF.toLowerCase()}`, "Example Ltd");
+checkOtherText("Long text is cut at 60 characters", `${BRIEF} ${"z".repeat(5000)}`, `${"z".repeat(60)}…`);
+checkInvalid("Name but no complete number", "Example Traders Ltd", [UNKNOWN]);
+
 check("Blank line is skipped", [checkLine("", TODAY), checkLine("  \t", TODAY)], [null, null]);
 
 // --- Year limits ---

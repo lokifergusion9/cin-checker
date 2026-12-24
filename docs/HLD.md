@@ -15,9 +15,9 @@
 
 ## Validation order
 
-1. **Clean:** drop invisible characters, then commas, semicolons, full stops, tabs and quotes around the number (people paste from Excel), a list number like `1.`, and a leading label like `CIN`, `CIN No:` or `LLPIN`. Turn long dashes into hyphens and use capitals. Skip the line if nothing is left.
-2. **Two complete numbers on one line?** Stop: Invalid.
-3. **Remove spaces**, then **decide the kind:**
+1. **Clean:** drop invisible characters, then commas, semicolons, full stops, tabs, quotes, brackets and bullets around the number (people paste from Excel and Word), a list number like `1.`, and a leading label like `CIN`, `CIN No:` or `LLPIN`. Turn long dashes into hyphens. Skip the line if nothing is left.
+2. **More than one complete number on the line, or other text next to one?** Stop: Invalid. Show the other text, so the user knows what to remove.
+3. **Remove spaces and use capitals**, then **decide the kind:**
    - `F` and 5 digits: foreign company number. Stop: Invalid.
    - 3 letters, optional hyphen, 4 digits: valid LLPIN.
    - 5 to 9 characters (hyphen not counted), starting with 2 letters and containing a digit: a mistyped LLPIN.
@@ -56,7 +56,8 @@ A wrong part has the fact `null`, and the page marks that part "Wrong". For an L
 | Type | ABC is not a company type we know. |
 | Registration | The registration number must be 6 digits. This has "01978A". |
 | LLPIN | An LLPIN has 3 letters and 4 digits, like AAA-1234. |
-| Two on a line | There are two numbers here. Put each one on its own line. |
+| More than one | There is more than one number here. Put each one on its own line. |
+| Other text | There is other text next to the number: "Example Ltd". Put only the number on this line. |
 | Foreign company | This looks like a foreign company number (FCRN), not a CIN. |
 | Unknown | This is not a CIN or LLPIN. |
 

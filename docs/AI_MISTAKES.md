@@ -11,6 +11,13 @@ Real mistakes only, newest first. Copy the template for each one.
 - Where to see it (chat file or commit):
 -->
 
+## M5: a correct number with text around it got an unhelpful message (24 December 2026)
+- **What the AI did:** Claude's rules handled commas, quotes and labels around a number, but not brackets, bullets or a company name. All of these said only "This is not a CIN or LLPIN." Three numbers on a line said "There are two numbers here."
+- **How it was caught, and by whom:** I found them on the live page. Claude already knew about two of them: in T5 it listed the company name and the three numbers in TASKS.md under "Worth fixing later", then did not fix them or raise them again. It had not noticed brackets or bullets.
+- **What was wrong:** the brief asks the page to say exactly what is wrong, and these messages did not. It is the same kind of gap as M2: Claude tested the untidy text it had thought of.
+- **The fix:** brackets and bullets are ignored. Other text next to one number is shown in the message. The message for several numbers now says "more than one number". These are tricky inputs 23 and 38 to 41.
+- **Where to see it:** `trimSeparators` and `findNumbers` in `validator.js`; the rules before the fix are in commit `2336408`.
+
 ## M4: company cards lost their full number (24 December 2026)
 - **What the AI did:** in T5, Claude split each CIN into six parts and stopped showing the whole number on those cards. Before T5, every card had it.
 - **How it was caught, and by whom:** not by Claude, although it looked at screenshots of these cards in T5, T6 and T8. The second Claude chat spotted the problem, and I passed it on before T8 was pushed.

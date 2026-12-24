@@ -36,6 +36,7 @@ Built with Claude Code. A separate Claude Code session, called "the second Claud
 - It copied a private email address into a saved chat. The script's own warning caught it before anything was published.
 - It rejected correct numbers with ordinary text around them, such as `CIN No:` or a full stop. A second Claude chat caught it.
 - It stopped showing the full number on company cards when it split them into parts. The second Claude chat caught it, and Lokesh passed it on.
+- It gave an unhelpful message when a correct number had brackets, a bullet or a company name next to it. Lokesh found this on the live page.
 - It pushed a saved chat that broke the site's deployment. Comparing the live files with the local ones caught it.
 
 **About the saved chats:** a script copies each Claude Code session into the repository. Private details (email addresses, passwords, keys, account IDs, the computer's user name and a short list of private words) are replaced with labels such as `[email removed]`. The script finds them by pattern, so it sometimes labels harmless text too. Context that Claude Code adds by itself, such as system instructions, is left out. Nothing else is changed. The assignment PDF is not published, so the link to it in the saved chat does not open.

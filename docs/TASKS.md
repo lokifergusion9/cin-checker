@@ -5,12 +5,12 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
 | Done | Task | Files | Covers | Done when | Time |
 | --- | --- | --- | --- | --- | --- |
 | [x] | **T1 Rules:** clean the text, recognise CIN and LLPIN, check every part | `validator.js` | R2-R8 | The brief's two examples give the right result | 30 min |
-| [x] | **T2 Tests:** tricky inputs 1-23, 26, 27 and 31-37, plus every code | `validator.test.js`, `tests.html` | R2-R8, R19 | All pass, and a rule broken on purpose makes one fail | 20 min |
+| [x] | **T2 Tests:** tricky inputs 1-23, 26, 27 and 31-41, plus every code | `validator.test.js`, `tests.html` | R2-R8, R19 | All pass, and a rule broken on purpose makes one fail | 20 min |
 | [x] | **T3 Page:** paste box, button, result cards, facts, repeats | `index.html`, `app.js`, `style.css` | R1-R8 | 5 mixed lines give 5 correct cards; inputs 24 and 25 work | 25 min |
 | [x] | **T4 Go live early:** check for private details, make the repo public, turn on GitHub Pages | repo settings | R13, R14 | Page opens in a private window | 10 min |
 | [x] | **T5 Design:** labelled parts with the wrong one marked (N1), type, spacing, colour | `style.css`, `app.js` | R9, R10, R20, N1 | You have compared it with filesure.in and are happy | 30 min |
 | [x] | **T6 Hard states and phone:** empty, wrong, very long, 375px | `style.css`, `app.js` | R11, R12, R20 | Inputs 28-30 work; no sideways scroll at 375px and 1280px | 15 min |
-| [ ] | **T7 Final test:** all 37 inputs on the live page, and one new person tries it | fixes only | R2, R9, R19 | All 37 match SPEC.md | 15 min |
+| [ ] | **T7 Final test:** all 41 inputs on the live page, and one new person tries it | fixes only | R2, R9, R19 | All 41 match SPEC.md | 15 min |
 | [x] | **T8 Extras:** example button, then counts, then invalid-only filter | `index.html`, `app.js`, `style.css` | N2-N4 | Each works at 375px | 20 min |
 | [x] | **T9 If time:** privacy note. CSV export skipped (D7) | `index.html` | N6 | No network requests after loading | 15 min |
 | [x] | **T10 README and logs:** live link, screenshots, real decisions and AI mistakes | `README.md`, `docs/` | R14, R21 | No placeholders left | 10 min |
@@ -34,8 +34,7 @@ Next task: **T11**. The only README gap is the planning session copy (T13). **T7
 - 1,000 lines: about 65 ms from click to drawn, and about 205 ms with the processor slowed 4 times to imitate a phone. Clearing them takes about 6 ms, or 22 ms slowed.
 
 **Worth fixing later**
-- Three numbers on one line still says "There are two numbers here".
-- A number next to other words, such as a company name from the next Excel column, is Invalid. We kept this strict on purpose; Lokesh has not confirmed it.
+- A name next to a mistyped number (for example, one digit missing) still says only "This is not a CIN or LLPIN."
 - `app.js` has its own sentence for LLP facts, while `validator.js` also returns them. They must be changed together.
 - `tests.html` covers `validator.js` only. Repeats, blank lines and the page itself were checked in Chrome by hand-written scripts that are not in the repo.
 

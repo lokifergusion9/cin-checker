@@ -37,6 +37,9 @@ const COMPANY_TYPES = {
 // Our own cut-off, not an official one. Real CINs go back to at least 1863.
 const EARLIEST_YEAR = 1850;
 
+// Longer pasted text is cut on screen. The check always uses the whole line.
+const LONGEST_SHOWN = 60;
+
 const NOT_APPLICABLE = "Not applicable";
 const NOT_IN_NUMBER = "Not in the number";
 
@@ -46,11 +49,19 @@ function checkLine(input, today) {
   const text = cleanText(input);
   if (text === "") return null;
 
-  if (countNumbers(text) > 1) {
-    return unknownResult(input, text, "There are two numbers here. Put each one on its own line.");
+  const found = findNumbers(text);
+  if (found.length > 1) {
+    return unknownResult(input, text, "There is more than one number here. Put each one on its own line.");
+  }
+  if (found.length === 1) {
+    const otherText = text.split(found[0]).map(trimSeparators).filter((side) => side !== "").join(" … ");
+    if (otherText !== "") {
+      return unknownResult(input, text,
+        `There is other text next to the number: "${shorten(otherText)}". Put only the number on this line.`);
+    }
   }
 
-  const number = text.replace(/\s/g, "");
+  const number = text.replace(/\s/g, "").toUpperCase();
   const withoutHyphen = number.replace(/-/g, "");
 
   if (/^F\d{5}$/.test(number)) {
@@ -75,29 +86,43 @@ function checkLine(input, today) {
 function cleanText(input) {
   const text = input
     .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, "") // invisible characters
-    .replace(/[\u2010-\u2015\u2212]/g, "-") // long dashes
-    .toUpperCase();
-  // Trim twice: the quotes can be outside the label or inside it.
-  return trimSeparators(removeLabel(trimSeparators(text)));
+    .replace(/[\u2010-\u2015\u2212]/g, "-"); // long dashes
+  // Trim after each step: quotes and brackets can be outside the label or inside it.
+  const withoutListNumber = trimSeparators(removeListNumber(trimSeparators(text)));
+  return trimSeparators(removeLabel(withoutListNumber));
 }
 
-// Removes a list number like "1." or "1)" and a label like "CIN", "CIN No:" or "LLPIN".
+// Removes a list number like "1.", "1)" or "[1]".
+function removeListNumber(text) {
+  return text.replace(/^\d{1,4}[.)\]]\s*/, "");
+}
+
+// Removes a label like "CIN", "CIN No:" or "LLPIN".
 // Letters must follow the label, because "CIN 1234" could itself be an LLPIN.
 function removeLabel(text) {
-  return text
-    .replace(/^\d{1,4}[.)]\s*/, "")
-    .replace(/^(CIN|LLPIN)(\s*(NO|NUMBER))?[\s:.-]+(?=.*[A-Z])/, "");
+  return text.replace(/^(CIN|LLPIN)(\s*(NO|NUMBER))?[\s:.(\[-]+(?=.*[A-Z])/i, "");
 }
 
-// Removes spaces, tabs, commas, semicolons, full stops and quotes from both ends.
+// Removes spaces, punctuation, quotes, brackets, hyphens and bullets from both ends.
+// \uF0B7 is the bullet that Word uses.
 function trimSeparators(text) {
-  return text.replace(/^[\s,;."'“”‘’]+/, "").replace(/[\s,;."'“”‘’]+$/, "");
+  return text
+    .replace(/^[\s,;.:"'“”‘’()[\]{}*•◦‣▪●○·\uF0B7-]+/, "")
+    .replace(/[\s,;.:"'“”‘’()[\]{}*•◦‣▪●○·\uF0B7-]+$/, "");
 }
 
-// Counts complete numbers in a line, whether or not their codes are right.
-function countNumbers(text) {
-  const complete = /\b([A-Z]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}|[A-Z]{3}-?\d{4})\b/g;
-  return (text.match(complete) || []).length;
+// Finds the complete numbers in a line, whether or not their codes are right.
+// A CIN can have spaces or hyphens between its parts.
+function findNumbers(text) {
+  const cin = "[A-Z][\\s-]*\\d{5}[\\s-]*[A-Z]{2}[\\s-]*\\d{4}[\\s-]*[A-Z]{3}[\\s-]*\\d{6}";
+  const llpin = "[A-Z]{3}-?\\d{4}";
+  return text.match(new RegExp(`\\b(${cin}|${llpin})\\b`, "gi")) || [];
+}
+
+function shorten(text) {
+  const characters = [...text]; // splits by character, so an emoji is never cut in half
+  if (characters.length <= LONGEST_SHOWN) return text;
+  return `${characters.slice(0, LONGEST_SHOWN).join("")}…`;
 }
 
 function validLlpin(input, number) {

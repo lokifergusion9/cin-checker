@@ -8,7 +8,6 @@ const BADGES = {
 };
 const KIND_WORDS = { company: "Company", llp: "LLP" };
 const LLP_FACTS = "Listing and company type do not apply to an LLP. State and year are not in the number.";
-const LONGEST_SHOWN = 60; // characters of a pasted line shown on a card
 // Two valid numbers, one with a note, one wrong state and one that is too short.
 const EXAMPLE = [
   "L17110MH1973PLC019786",
@@ -56,13 +55,6 @@ function element(tag, text, className) {
   node.textContent = text;
   if (className) node.className = className;
   return node;
-}
-
-// Cuts very long text for display only. The check always uses the whole line.
-function shorten(text) {
-  const characters = [...text]; // splits by character, so an emoji is never cut in half
-  if (characters.length <= LONGEST_SHOWN) return text;
-  return `${characters.slice(0, LONGEST_SHOWN).join("")}…`;
 }
 
 // The top line of a card: badge, company or LLP, and the line number.

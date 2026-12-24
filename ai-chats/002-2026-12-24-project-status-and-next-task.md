@@ -3,7 +3,7 @@
 
 - Session: `60b40bfe-868c-424b-8c56-f286725920c2`
 - Started: 2026-12-24 07:00 +0530
-- Prompts: 9
+- Prompts: 10
 
 ## Prompt · 2026-12-24 07:00:50
 
@@ -4616,4 +4616,695 @@ Polish wording, scan, commit, push and verify
 
 ```json
 75000
+```
+
+## Result: Bash · 2026-12-24 07:32:55
+
+```text
+Saved 1 changed file(s) in ai-chats/
+  002-2026-12-24-project-status-and-next-task.md
+private details: nothing new
+M  README.md
+M  ai-chats/002-2026-12-24-project-status-and-next-task.md
+M  ai-chats/README.md
+M  docs/AI_MISTAKES.md
+M  docs/DECISIONS.md
+2336408 Correct who suggested what in the decisions and mistakes [trailers:ai-chats: latest chat saved and checked for private details.
+]
+docs/AI_MISTAKES.md public = local
+README.md public = local
+docs/DECISIONS.md public = local
+deploy: completed success
+## main...origin/main
+```
+
+## Reply · 2026-12-24 07:32:59
+
+The credits are corrected and pushed as `2336408`, with no Co-Authored-By line. The deploy succeeded, and the three files on GitHub match your local ones.
+
+| Entry | Now says |
+| --- | --- |
+| **D1**, split CIN | The second Claude chat's idea, from the first planning message, which you approved and passed on |
+| **D2**, "Valid, see note" | The second chat's wording; you approved it |
+| **D5**, number first | The second chat suggested it; you approved it |
+| **D6 and M4**, full number | The second chat spotted the problem; you passed it on |
+
+- **[DECISIONS.md](docs/DECISIONS.md)** now starts by explaining that the second Claude chat drafted most of the prompts, and that you approved them and passed them on.
+- **[README.md](README.md)** says the same, and its short lists of decisions and mistakes match the log.
+- **D3, D4 and D7** are unchanged. D4 says you asked for FileSure's style, and D7 says you chose to skip the CSV export. If either came from the second chat, tell me and I'll fix it.
+
+Older commit messages and saved chats still have the old wording, because they record what was said at the time. The private-details check found nothing new.
+
+**Next is T11:** explain each file aloud and make one small change yourself. This matters more now that the log says most prompts were drafted for you, because FileSure will ask you to explain the code and change it live. I can ask you questions one file at a time, starting with `validator.js`. Want to start?
+
+## Prompt · 2026-12-24 07:41:38
+
+```text
+I 
+
+<pasted_content id="f53e">
+found these on the live page. A correct number with
+brackets, a bullet or a company name on the line only says "This is not a CIN or
+LLPIN", which doesn't tell the user what is wrong. Three numbers on a line says
+"two".
+
+Ignore brackets and bullets around a number. If there is other text next to one
+number, say so and show that text. Say "more than one number" instead of "two".
+Add tests, log it in AI_MISTAKES.md with who found it, commit and push.
+</pasted_content id="f53e">
+
+```
+
+## Reply · 2026-12-24 07:42:16
+
+I'll read the tests and the lines this touches first. TASKS.md already lists part of this under "Worth fixing later", so I'll check when that was written, to keep the log honest.
+
+## Tool call: Bash · 2026-12-24 07:42:18
+
+**command**
+
+```text
+sed -n 75,165p validator.test.js; grep -rnE 'two numbers|Two (complete )?numbers|Two on|37' docs/*.md README.md validator*.js | cut -c1-220; git log --format='%h %ad %s' --date=format:%H:%M -S'Three numbers on one line' -- docs/TASKS.md
+for t in "(L17110MH1973PLC019786)" "• AAA-1234" "Tata Motors L17110MH1973PLC019786"; do :; done; grep -n 'trimSeparators\|cleanText' *.js
+```
+
+**description**
+
+```text
+Read existing tests, messages and the earlier note
+```
+
+## Result: Bash · 2026-12-24 07:42:18
+
+```text
+// --- Correct format, with a note ---
+
+checkNote("#5 LLPIN without a hyphen", "AAA1234", LLP_FACTS, HYPHEN_NOTE);
+checkNote("#5 LLPIN with a space", "aaa 1234", LLP_FACTS, HYPHEN_NOTE);
+checkNote("#18 Listed private company", "L17110MH1973PTC019786", "Listed, Maharashtra, 1973, Private limited",
+  "It is unusual for this type of company to be listed. Worth checking.");
+checkNote("FLC: sources disagree", "U17110MH1973FLC019786", "Unlisted, Maharashtra, 1973, FLC (meaning disputed)",
+  "Guides disagree on FLC: a public subsidiary of a foreign company, or a financial lease company.");
+
+// --- Wrong CINs: the exact message, and the part that is marked ---
+
+checkInvalid("#6 One digit missing", "L17110MH1973PLC01978", ["This has 20 characters. A CIN has 21."]);
+checkInvalid("#7 One digit extra", "L17110MH1973PLC0197861", ["This has 22 characters. A CIN has 21."]);
+checkInvalid("#8 First letter", "X17110MH1973PLC019786",
+  ["Starts with X. A CIN starts with L (listed) or U (unlisted)."], ["Listing"]);
+checkInvalid("#9 Letter O for zero", "L1711OMH1973PLC019786",
+  ["The industry code must be 5 digits, but it has the letter O. Did you mean zero?"], ["Industry"]);
+checkInvalid("#10 Unknown state", "L17110XX1973PLC019786", ["XX is not a state code we know."], ["State"]);
+checkInvalid("#11 Future year", "L17110MH2027PLC019786", ["2027 is in the future."], ["Year"]);
+checkInvalid("Year too early", "L17110MH1849PLC019786", ["1849 is too early for an Indian company."], ["Year"]);
+checkInvalid("#12 Unknown company type", "L17110MH1973ABC019786", ["ABC is not a company type we know."], ["Type"]);
+checkInvalid("#13 Registration number", "L17110MH1973PLC01978A",
+  ['The registration number must be 6 digits. This has "01978A".'], ["Registration"]);
+checkInvalid("#14 Four problems at once", "X17110XX2027ABC019786", [
+  "Starts with X. A CIN starts with L (listed) or U (unlisted).",
+  "XX is not a state code we know.",
+  "2027 is in the future.",
+  "ABC is not a company type we know.",
+], ["Listing", "State", "Year", "Type"]);
+check("A wrong part has no fact", factsOf(checkLine("X17110XX2027ABC019786", TODAY)), "?, ?, ?, ?");
+
+// --- Wrong LLPINs and other text ---
+
+checkInvalid("#19 Two letters", "AA-1234", [LLPIN_RULE]);
+checkInvalid("#19 Four letters", "AAAA-1234", [LLPIN_RULE]);
+checkInvalid("#19 Three digits", "AAA-123", [LLPIN_RULE]);
+checkInvalid("#23 Two numbers on one line", `${BRIEF} AAA-1234`,
+  ["There are two numbers here. Put each one on its own line."]);
+checkInvalid("#26 Foreign company number", "F01234", ["This looks like a foreign company number (FCRN), not a CIN."]);
+for (const text of ["hello", "12345", "😀", "<b>x</b>", "this is a long sentence"]) {
+  checkInvalid(`#27 Not a number we check: ${text}`, text, [UNKNOWN]);
+}
+check("Blank line is skipped", [checkLine("", TODAY), checkLine("  \t", TODAY)], [null, null]);
+
+// --- Year limits ---
+
+check("This year is allowed", checkLine("L17110MH2026PLC019786", TODAY).status, "valid");
+check("1850 is allowed", checkLine("L17110MH1850PLC019786", TODAY).status, "valid");
+
+// --- Every code in docs/RESEARCH.md ---
+// Typed out again here, so a change or typo in validator.js makes a test fail.
+
+const EXPECTED_STATES = {
+  "Andaman and Nicobar Islands": "AN", "Andhra Pradesh": "AP", "Arunachal Pradesh": "AR", "Assam": "AS",
+  "Bihar": "BR", "Chandigarh": "CH", "Chhattisgarh": "CG CT", "Dadra and Nagar Haveli": "DN",
+  "Daman and Diu": "DD", "Delhi": "DL DC", "Goa": "GA", "Gujarat": "GJ", "Haryana": "HR",
+  "Himachal Pradesh": "HP", "Jammu and Kashmir": "JK", "Jharkhand": "JH", "Karnataka": "KA", "Kerala": "KL",
+  "Ladakh": "LH", "Lakshadweep": "LD", "Madhya Pradesh": "MP", "Maharashtra": "MH PN MR ME", "Manipur": "MN",
+  "Meghalaya": "ML", "Mizoram": "MZ", "Nagaland": "NL", "Odisha": "OR OD", "Puducherry": "PY", "Punjab": "PB",
+  "Rajasthan": "RJ", "Sikkim": "SK", "Tamil Nadu": "TN TZ", "Telangana": "TG TS", "Tripura": "TR",
+  "Uttar Pradesh": "UP UW", "Uttarakhand": "UR UT", "West Bengal": "WB WR",
+};
+let stateCount = 0;
+for (const [state, codes] of Object.entries(EXPECTED_STATES)) {
+  for (const code of codes.split(" ")) {
+    stateCount += 1;
+    const result = checkLine(`U72900${code}2015PTC043210`, TODAY);
+    // Codes for one office also name it, like "Maharashtra (Pune ROC)".
+    const name = String(result.facts.state).replace(/ \(.+ ROC\)$/, "");
+    check(`State ${code}`, [result.status, name], ["valid", state]);
+  }
+}
+check("No extra state codes", Object.keys(STATES).length, stateCount);
+
+const EXPECTED_TYPES = {
+  PTC: "Private limited", PLC: "Public limited", OPC: "One person company",
+  GOI: "Central government company", SGC: "State government company", NPL: "Not-for-profit (Section 8)",
+  FTC: "Subsidiary of a foreign company", FLC: "FLC (meaning disputed)",
+  ULL: "Public, unlimited liability", ULT: "Private, unlimited liability",
+  GAP: "Public, limited by guarantee", GAT: "Private, limited by guarantee",
+};
+for (const [code, name] of Object.entries(EXPECTED_TYPES)) {
+  check(`Company type ${code}`, checkLine(`U72900MH2015${code}043210`, TODAY).facts.type, name);
+}
+check("No extra company types", Object.keys(COMPANY_TYPES).length, Object.keys(EXPECTED_TYPES).length);
+docs/HLD.md:19:2. **Two complete numbers on one line?** Stop: Invalid.
+docs/HLD.md:59:| Two on a line | There are two numbers here. Put each one on its own line. |
+docs/HLD.md:73:- **Colour:** white and light grey, dark text `#1f2937`, purple `#7e4794` for buttons. It is darker than the purple in the brief (about `#9f63b5`), which is slightly too light behind white text (4.3:1; 4.5
+docs/HLD.md:74:- **Phone, 375px:** the six parts sit in two rows of three, buttons at least 44px tall.
+docs/DECISIONS.md:18:- **Chosen by Lokesh:** the same, as long as the note is true. Claude checked: the code has nothing that sends or stores text, and Chrome made no requests after loading while all 37 inputs were check
+docs/DECISIONS.md:24:- **Cost:** a valid company card at 375px is about 181px tall, up from 152px (D3).
+docs/DECISIONS.md:38:- **Who suggested what:** the second Claude chat, which reviewed screenshots, spotted both problems. Claude suggested a shorter paste box, moving to the results after a check, and putting meanings un
+docs/DECISIONS.md:39:- **Result:** a valid company card at 375px went from about 234px to 152px. Claude's first version was still 227px, so it was tightened.
+docs/SPEC.md:27:| R11 | Works on a phone as well as a laptop | 375px and 1280px: no sideways page scroll |
+docs/SPEC.md:99:| 23 | Two numbers on one line | Invalid: put one number on each line |
+docs/SPEC.md:113:| 37 | `L17110-MH-1973-PLC-019786` | Valid; hyphens ignored like spaces |
+validator.test.js:72:checkValid("#37 CIN with hyphens", "L17110-MH-1973-PLC-019786", BRIEF_FACTS);
+validator.test.js:111:checkInvalid("#23 Two numbers on one line", `${BRIEF} AAA-1234`,
+validator.test.js:112:  ["There are two numbers here. Put each one on its own line."]);
+validator.js:50:    return unknownResult(input, text, "There are two numbers here. Put each one on its own line.");
+docs/TASKS.md:8:| [x] | **T2 Tests:** tricky inputs 1-23, 26, 27 and 31-37, plus every code | `validator.test.js`, `tests.html` | R2-R8, R19 | All pass, and a rule broken on purpose makes one fail | 20 min |
+docs/TASKS.md:12:| [x] | **T6 Hard states and phone:** empty, wrong, very long, 375px | `style.css`, `app.js` | R11, R12, R20 | Inputs 28-30 work; no sideways scroll at 375px and 1280px | 15 min |
+docs/TASKS.md:13:| [ ] | **T7 Final test:** all 37 inputs on the live page, and one new person tries it | fixes only | R2, R9, R19 | All 37 match SPEC.md | 15 min |
+docs/TASKS.md:14:| [x] | **T8 Extras:** example button, then counts, then invalid-only filter | `index.html`, `app.js`, `style.css` | N2-N4 | Each works at 375px | 20 min |
+docs/TASKS.md:29:- Done: all 37 inputs match SPEC.md on the live page, in Chrome on a Mac at 375px and 1280px. No code changed.
+docs/TASKS.md:33:**T6 results** (Chrome on a Mac, 375px and 1280px)
+docs/TASKS.md:37:- Three numbers on one line still says "There are two numbers here".
+docs/TASKS.md:43:- On a real phone: 1,000 lines, and the T8 extras. So far only in Chrome on a Mac at 375px wide.
+986fe51 06:58 Finish T5: mark it done, add notes for the next session, save the chat
+validator.js:46:  const text = cleanText(input);
+validator.js:75:function cleanText(input) {
+validator.js:81:  return trimSeparators(removeLabel(trimSeparators(text)));
+validator.js:93:function trimSeparators(text) {
+```
+
+## Reply · 2026-12-24 07:42:22
+
+The T5 notes already listed two of these three gaps and I left them unfixed, so the log will say that. Now the fix, with the tests written alongside it.
+
+## Tool call: Bash · 2026-12-24 07:42:47
+
+**command**
+
+```text
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('validator.js',[
+('''const NOT_APPLICABLE =''','''// Longer pasted text is cut on screen. The check always uses the whole line.
+const LONGEST_SHOWN = 60;
+
+const NOT_APPLICABLE ='''),
+('''  if (countNumbers(text) > 1) {
+    return unknownResult(input, text, "There are two numbers here. Put each one on its own line.");
+  }
+
+  const number = text.replace(/\\s/g, "");
+''','''  const found = findNumbers(text);
+  if (found.length > 1) {
+    return unknownResult(input, text, "There is more than one number here. Put each one on its own line.");
+  }
+  if (found.length === 1) {
+    const otherText = trimSeparators(text.replace(found[0], " ").replace(/\\s+/g, " "));
+    if (otherText !== "") {
+      return unknownResult(input, text,
+        `There is other text next to the number: "${shorten(otherText)}". Put only the number on this line.`);
+    }
+  }
+
+  const number = text.replace(/\\s/g, "").toUpperCase();
+'''),
+('''    .replace(/[\\u2010-\\u2015\\u2212]/g, "-") // long dashes
+    .toUpperCase();
+  // Trim twice: the quotes can be outside the label or inside it.
+  return trimSeparators(removeLabel(trimSeparators(text)));
+}
+
+// Removes a list number like "1." or "1)" and a label like "CIN", "CIN No:" or "LLPIN".
+// Letters must follow the label, because "CIN 1234" could itself be an LLPIN.
+function removeLabel(text) {
+  return text
+    .replace(/^\\d{1,4}[.)]\\s*/, "")
+    .replace(/^(CIN|LLPIN)(\\s*(NO|NUMBER))?[\\s:.-]+(?=.*[A-Z])/, "");
+}
+
+// Removes spaces, tabs, commas, semicolons, full stops and quotes from both ends.
+function trimSeparators(text) {
+  return text.replace(/^[\\s,;."'“”‘’]+/, "").replace(/[\\s,;."'“”‘’]+$/, "");
+}
+
+// Counts complete numbers in a line, whether or not their codes are right.
+function countNumbers(text) {
+  const complete = /\\b([A-Z]\\d{5}[A-Z]{2}\\d{4}[A-Z]{3}\\d{6}|[A-Z]{3}-?\\d{4})\\b/g;
+  return (text.match(complete) || []).length;
+}
+''','''    .replace(/[\\u2010-\\u2015\\u2212]/g, "-"); // long dashes
+  // Trim after each step: quotes and brackets can be outside the label or inside it.
+  const withoutListNumber = trimSeparators(removeListNumber(trimSeparators(text)));
+  return trimSeparators(removeLabel(withoutListNumber));
+}
+
+// Removes a list number like "1.", "1)" or "[1]".
+function removeListNumber(text) {
+  return text.replace(/^\\d{1,4}[.)\\]]\\s*/, "");
+}
+
+// Removes a label like "CIN", "CIN No:" or "LLPIN".
+// Letters must follow the label, because "CIN 1234" could itself be an LLPIN.
+function removeLabel(text) {
+  return text.replace(/^(CIN|LLPIN)(\\s*(NO|NUMBER))?[\\s:.(\\[-]+(?=.*[A-Z])/i, "");
+}
+
+// Removes spaces, punctuation, quotes, brackets, hyphens and bullets from both ends.
+// \\uF0B7 is the bullet that Word uses.
+function trimSeparators(text) {
+  return text
+    .replace(/^[\\s,;.:"'“”‘’()[\\]{}*•◦‣▪●○·\\uF0B7-]+/, "")
+    .replace(/[\\s,;.:"'“”‘’()[\\]{}*•◦‣▪●○·\\uF0B7-]+$/, "");
+}
+
+// Finds the complete numbers in a line, whether or not their codes are right.
+// A CIN can have spaces or hyphens between its parts.
+function findNumbers(text) {
+  const cin = "[A-Z][\\\\s-]*\\\\d{5}[\\\\s-]*[A-Z]{2}[\\\\s-]*\\\\d{4}[\\\\s-]*[A-Z]{3}[\\\\s-]*\\\\d{6}";
+  const llpin = "[A-Z]{3}-?\\\\d{4}";
+  return text.match(new RegExp(`\\\\b(${cin}|${llpin})\\\\b`, "gi")) || [];
+}
+
+function shorten(text) {
+  const characters = [...text]; // splits by character, so an emoji is never cut in half
+  if (characters.length <= LONGEST_SHOWN) return text;
+  return `${characters.slice(0, LONGEST_SHOWN).join("")}…`;
+}
+'''),
+])
+edit('app.js',[
+('const LONGEST_SHOWN = 60; // characters of a pasted line shown on a card\n',''),
+('''// Cuts very long text for display only. The check always uses the whole line.
+function shorten(text) {
+  const characters = [...text]; // splits by character, so an emoji is never cut in half
+  if (characters.length <= LONGEST_SHOWN) return text;
+  return `${characters.slice(0, LONGEST_SHOWN).join("")}…`;
+}
+
+''',''),
+])
+edit('validator.test.js',[
+('''checkInvalid("#23 Two numbers on one line", `${BRIEF} AAA-1234`,
+  ["There are two numbers here. Put each one on its own line."]);
+''','''checkInvalid("#23 Two numbers on one line", `${BRIEF} AAA-1234`, [MORE_THAN_ONE]);
+checkInvalid("#38 Three numbers on one line", `${BRIEF}, AAA-1234, BBB-5678`, [MORE_THAN_ONE]);
+checkInvalid("Two CINs with spaces inside", "L17110 MH 1973 PLC 019786 U72900 TG 2015 PTC 043210", [MORE_THAN_ONE]);
+'''),
+('''check("Blank line is skipped",''','''
+// --- Other text next to one number: say so, and show that text ---
+
+function checkOtherText(name, input, otherText) {
+  checkInvalid(name, input,
+    [`There is other text next to the number: "${otherText}". Put only the number on this line.`]);
+}
+checkOtherText("#41 Company name before", `Example Traders Ltd ${BRIEF}`, "Example Traders Ltd");
+checkOtherText("#41 Company name after a tab", `${BRIEF}\\tExample Traders Ltd`, "Example Traders Ltd");
+checkOtherText("#41 Name before an LLPIN", "Example LLP AAA-1234", "Example LLP");
+checkOtherText("Text on both sides", `Example Ltd, ${BRIEF}, Mumbai`, "Example Ltd, , Mumbai");
+checkOtherText("Name, number in brackets", `Example Ltd (${BRIEF})`, "Example Ltd");
+checkOtherText("Name, CIN with spaces inside", "Example Ltd L17110 MH 1973 PLC 019786", "Example Ltd");
+checkOtherText("Name, CIN in small letters", `Example Ltd ${BRIEF.toLowerCase()}`, "Example Ltd");
+checkOtherText("Long text is cut at 60 characters", `${BRIEF} ${"z".repeat(5000)}`, `${"z".repeat(60)}…`);
+checkInvalid("Name but no complete number", "Example Traders Ltd", [UNKNOWN]);
+
+check("Blank line is skipped",'''),
+('''const UNKNOWN = "This is not a CIN or LLPIN.";
+''','''const UNKNOWN = "This is not a CIN or LLPIN.";
+const MORE_THAN_ONE = "There is more than one number here. Put each one on its own line.";
+'''),
+('''checkValid("LLPIN that starts with CIN keeps''','''for (const [open, close] of ["()", "[]", "{}"]) {
+  checkValid(`#39 Inside ${open}${close}`, `${open}${BRIEF}${close}`, BRIEF_FACTS);
+}
+checkValid("#39 LLPIN in brackets", "(AAA-1234)", LLP_FACTS);
+checkValid("#39 Label inside brackets", `(CIN: ${BRIEF})`, BRIEF_FACTS);
+checkValid("#39 Label before brackets", `CIN (${BRIEF})`, BRIEF_FACTS);
+checkValid("#39 Label touching brackets", `CIN(${BRIEF})`, BRIEF_FACTS);
+checkValid("List number in brackets", `[1] ${BRIEF}`, BRIEF_FACTS);
+checkValid("List number and label", `1) CIN: ${BRIEF}`, BRIEF_FACTS);
+for (const bullet of ["•", "◦", "‣", "▪", "●", "○", "·", "\\uF0B7", "*", "-", "–"]) {
+  checkValid(`#40 Bullet ${bullet}`, `${bullet} ${BRIEF}`, BRIEF_FACTS);
+}
+checkValid("#40 Bullet before an LLPIN", "• AAA-1234", LLP_FACTS);
+checkValid("LLPIN that starts with CIN keeps'''),
+])
+E
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+cat > $S/unit.sh <<'E'
+# usage: unit.sh DIR  -> prints summary and failures
+D=$(mktemp -d /private/tmp/claude-501/s/701552538137/scratchpad/uXXXX)
+perl -e 'alarm 25; exec @ARGV' "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=$D --virtual-time-budget=4000 --dump-dom "file://$1/tests.html" 2>/dev/null | grep -oE '[0-9]+ of [0-9]+ tests passed|FAIL: [^<]*'
+E
+mkdir -p $S/old; cp tests.html validator.test.js $S/old/; git show HEAD:validator.js > $S/old/validator.js
+(bash $S/unit.sh $PWD > $S/new.txt) & (bash $S/unit.sh $S/old > $S/oldr.txt) & wait
+echo NEW; cut -c1-300 $S/new.txt; echo "OLD RULES, NEW TESTS"; head -1 $S/oldr.txt | cut -c1-200; tail -1 $S/oldr.txt; grep -c FAIL $S/oldr.txt; grep -o 'FAIL: [^:]*' $S/oldr.txt | sort -u | head -50
+```
+
+**description**
+
+```text
+Fix the rules, add tests, and run them against new and old rules
+```
+
+**timeout**
+
+```json
+60000
+```
+
+## Result: Bash · 2026-12-24 07:42:48
+
+```text
+NEW
+146 of 146 tests passed
+FAIL: ${result.name}: ${result.details}`;
+OLD RULES, NEW TESTS
+117 of 146 tests passed
+FAIL: ${result.name}: ${result.details}`;
+30
+FAIL: #23 Two numbers on one line
+FAIL: #38 Three numbers on one line
+FAIL: #39 Inside ()
+FAIL: #39 Inside []
+FAIL: #39 Inside {}
+FAIL: #39 Label before brackets
+FAIL: #39 Label inside brackets
+FAIL: #39 Label touching brackets
+FAIL: #39 LLPIN in brackets
+FAIL: #40 Bullet •
+FAIL: #40 Bullet *
+FAIL: #40 Bullet before an LLPIN
+FAIL: #41 Company name after a tab
+FAIL: #41 Company name before
+FAIL: #41 Name before an LLPIN
+FAIL: ${result.name}
+FAIL: List number in brackets
+FAIL: Long text is cut at 60 characters
+FAIL: Name, CIN in small letters
+FAIL: Name, CIN with spaces inside
+FAIL: Name, number in brackets
+FAIL: Text on both sides
+FAIL: Two CINs with spaces inside
+```
+
+## Thinking · 2026-12-24 07:42:53
+
+```text
+All 146 tests pass, with 29 failing against the old rules. One output shows "Example Ltd, , Mumbai" on both sides, so I'm fixing that, then updating the docs and checking the page.
+
+
+```
+
+## Tool call: Bash · 2026-12-24 07:43:09
+
+**command**
+
+```text
+set -e
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('validator.js',[('''    const otherText = trimSeparators(text.replace(found[0], " ").replace(/\\s+/g, " "));
+''','''    const otherText = text.split(found[0]).map(trimSeparators).filter((side) => side !== "").join(" … ");
+''')])
+edit('validator.test.js',[('"Example Ltd, , Mumbai"','"Example Ltd … Mumbai"')])
+edit('docs/SPEC.md',[
+('| 23 | Two numbers on one line | Invalid: put one number on each line |','| 23 | Two numbers on one line | Invalid: more than one number; put each on its own line |'),
+('| 37 | `L17110-MH-1973-PLC-019786` | Valid; hyphens ignored like spaces |\n','''| 37 | `L17110-MH-1973-PLC-019786` | Valid; hyphens ignored like spaces |
+| 38 | Three numbers on one line | Invalid: more than one number, not "two" |
+| 39 | Brackets around a number: `(…)`, `[…]`, `{…}`, `CIN (…)` | Valid; ignored |
+| 40 | A bullet before a number: `•`, `*`, `-` | Valid; ignored |
+| 41 | A company name before or after one number | Invalid: says there is other text, and shows it |
+'''),
+])
+edit('docs/HLD.md',[
+('tabs and quotes around the number (people paste from Excel), a list number like `1.`,','tabs, quotes, brackets and bullets around the number (people paste from Excel and Word), a list number like `1.`,'),
+('Turn long dashes into hyphens and use capitals.','Turn long dashes into hyphens.'),
+('2. **Two complete numbers on one line?** Stop: Invalid.\n3. **Remove spaces**, then','2. **More than one complete number on the line, or other text next to one?** Stop: Invalid. Show the other text, so the user knows what to remove.\n3. **Remove spaces and use capitals**, then'),
+('| Two on a line | There are two numbers here. Put each one on its own line. |','| More than one | There is more than one number here. Put each one on its own line. |\n| Other text | There is other text next to the number: "Example Ltd". Put only the number on this line. |'),
+])
+edit('docs/TASKS.md',[
+('- Three numbers on one line still says "There are two numbers here".\n',''),
+('- A number next to other words, such as a company name from the next Excel column, is Invalid. We kept this strict on purpose; Lokesh has not confirmed it.','- A name next to a mistyped number (for example, one digit missing) still says only "This is not a CIN or LLPIN."'),
+('all 37 inputs on the live page','all 41 inputs on the live page'),('All 37 match SPEC.md','All 41 match SPEC.md'),
+('26, 27 and 31-37, plus','26, 27 and 31-41, plus'),
+])
+edit('docs/AI_MISTAKES.md',[('## M4: company','''## M5: a correct number with text around it got an unhelpful message (24 December 2026)
+- **What the AI did:** Claude's rules handled commas, quotes and labels around a number, but not brackets, bullets or a company name. All of these said only "This is not a CIN or LLPIN." Three numbers on a line said "There are two numbers here."
+- **How it was caught, and by whom:** Lokesh found them on the live page. Claude already knew about two of them: in T5 it listed the company name and the three numbers in TASKS.md under "Worth fixing later", then did not fix them or raise them again. It had not noticed brackets or bullets.
+- **What was wrong:** the brief asks the page to say exactly what is wrong, and these messages did not. It is the same kind of gap as M2: Claude tested the untidy text it had thought of.
+- **The fix:** brackets and bullets are ignored. Other text next to one number is shown in the message. The message for several numbers now says "more than one number". These are tricky inputs 23 and 38 to 41.
+- **Where to see it:** `trimSeparators` and `findNumbers` in `validator.js`; the rules before the fix are in commit `2336408`.
+
+## M4: company''')])
+S="/private/tmp/claude-501/s/701552538137/scratchpad/"
+for f in("t7.py","t7local.py"):
+    s=open(S+f).read()
+    s=s.replace("There are two numbers here.","There is more than one number here.")
+    s=s.replace("k=len(rows); inv(0",'''M="There is more than one number here. Put each one on its own line."; O=lambda t:'There is other text next to the number: "%s". Put only the number on this line.'%t
+inv(38,"three",B+", AAA-1234, BBB-5678",[M],[],"")
+for z in("(%s)","[%s]","{%s}","CIN (%s)"): valid(39,z,z%B)
+for z in("•","*","-"): valid(40,z,z+" "+B)
+inv(41,"before","Example Traders Ltd "+B,[O("Example Traders Ltd")],[],""); inv(41,"after",B+"\\tExample Traders Ltd",[O("Example Traders Ltd")],[],"")
+inv(41,"html",B+" <b>x</b>",[O("<b>x</b>")],[],""); add(41,"html plain",js("list.querySelectorAll('b').length")==0,"no HTML made")
+inv(41,"long",B+" "+"z"*5000,[O("z"*60+"…")],[],""); add(41,"long fits",wide(),"no sideways scroll")
+js("list.scrollIntoView()") ; run("Example Traders Ltd "+B+"\\n"+B+", AAA-1234, BBB-5678\\n("+B+")"); open(f"{S}/t11-{W}.png","wb").write(base64.b64decode(c("Page.captureScreenshot",format="png")["data"]))
+k=len(rows); inv(0''')
+    s=s.replace('assert r["code"]==j and','assert r["code"]==j and')
+    open(S+f,"w").write(s)
+E
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+sed -i '' 's/114 of 114/146 of 146/' $S/t8.py
+for w in 375 1280; do for t in t8 t7local; do (perl -e 'alarm 55; exec @ARGV' python3 $S/$t.py $w > $S/$t-$w.txt 2>&1 || true) & done; done; wait
+for w in 375 1280; do grep -vE '^PASS' $S/t8-$w.txt; grep unit $S/t8-$w.txt; grep -E '^==|MISMATCH|Error|after loading|^(38|39|40|41) ' $S/t7local-$w.txt | cut -c1-230; done
+```
+
+**description**
+
+```text
+Polish the message, update docs and test the page at both widths
+```
+
+**timeout**
+
+```json
+75000
+```
+
+## Result: Bash · 2026-12-24 07:43:16
+
+```text
+requests while loading: ['index.html', 'style.css', 'validator.js', 'app.js']
+== 375px failures: 0
+PASS unit tests 146 of 146 tests passed
+requests after loading, during all checks: []
+== 375px: 41 inputs, 70 checks, mismatches: []; wrong expectation caught: True
+requests while loading: ['index.html', 'style.css', 'validator.js', 'app.js']
+== 1280px failures: 0
+PASS unit tests 146 of 146 tests passed
+38 three          match  Invalid | There is more than one number here. Put each one on its own line.
+39 (%s)           match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+39 [%s]           match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+39 {%s}           match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+39 CIN (%s)       match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+40 •              match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+40 *              match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+40 -              match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+41 before         match  Invalid | There is other text next to the number: "Example Traders Ltd". Put only the number on this line.
+41 after          match  Invalid | There is other text next to the number: "Example Traders Ltd". Put only the number on this line.
+41 html           match  Invalid | There is other text next to the number: "<b>x</b>". Put only the number on this line.
+41 html plain     match  no HTML made
+41 long           match  Invalid | There is other text next to the number: "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…". Put only the number on this line.
+41 long fits      match  no sideways scroll
+requests after loading, during all checks: []
+== 1280px: 41 inputs, 70 checks, mismatches: []; wrong expectation caught: True
+```
+
+## Reply · 2026-12-24 07:43:19
+
+All 41 inputs match at both widths. I'll look at the new messages on a phone-sized screen, and add this mistake to the README's short list.
+
+## Tool call: Read · 2026-12-24 07:43:19
+
+**file_path**
+
+```text
+/private/tmp/claude-501/s/701552538137/scratchpad/t11-375.png
+```
+
+## Result: Read · 2026-12-24 07:43:19
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-15.png)
+
+## Tool call: Bash · 2026-12-24 07:43:21
+
+**command**
+
+```text
+python3 - <<'E'
+def edit(p,a,b):
+    s=open(p).read(); assert s.count(a)==1,a; open(p,'w').write(s.replace(a,b))
+edit('docs/AI_MISTAKES.md','Lokesh found them on the live page.','I found them on the live page.')
+edit('README.md','- It pushed a saved chat that broke','- It gave an unhelpful message when a correct number had brackets, a bullet or a company name next to it. Lokesh found this on the live page.\n- It pushed a saved chat that broke')
+E
+git diff validator.js app.js
+```
+
+**description**
+
+```text
+Update the log and README, then review the code change
+```
+
+## Result: Bash · 2026-12-24 07:43:21
+
+```text
+diff --git a/app.js b/app.js
+index 0d3bcf4..268320e 100644
+--- a/app.js
++++ b/app.js
+@@ -8,7 +8,6 @@ const BADGES = {
+ };
+ const KIND_WORDS = { company: "Company", llp: "LLP" };
+ const LLP_FACTS = "Listing and company type do not apply to an LLP. State and year are not in the number.";
+-const LONGEST_SHOWN = 60; // characters of a pasted line shown on a card
+ // Two valid numbers, one with a note, one wrong state and one that is too short.
+ const EXAMPLE = [
+   "L17110MH1973PLC019786",
+@@ -58,13 +57,6 @@ function element(tag, text, className) {
+   return node;
+ }
+ 
+-// Cuts very long text for display only. The check always uses the whole line.
+-function shorten(text) {
+-  const characters = [...text]; // splits by character, so an emoji is never cut in half
+-  if (characters.length <= LONGEST_SHOWN) return text;
+-  return `${characters.slice(0, LONGEST_SHOWN).join("")}…`;
+-}
+-
+ // The top line of a card: badge, company or LLP, and the line number.
+ function cardTop(row) {
+   const top = element("div", "", "top");
+diff --git a/validator.js b/validator.js
+index 800e914..87b8983 100644
+--- a/validator.js
++++ b/validator.js
+@@ -37,6 +37,9 @@ const COMPANY_TYPES = {
+ // Our own cut-off, not an official one. Real CINs go back to at least 1863.
+ const EARLIEST_YEAR = 1850;
+ 
++// Longer pasted text is cut on screen. The check always uses the whole line.
++const LONGEST_SHOWN = 60;
++
+ const NOT_APPLICABLE = "Not applicable";
+ const NOT_IN_NUMBER = "Not in the number";
+ 
+@@ -46,11 +49,19 @@ function checkLine(input, today) {
+   const text = cleanText(input);
+   if (text === "") return null;
+ 
+-  if (countNumbers(text) > 1) {
+-    return unknownResult(input, text, "There are two numbers here. Put each one on its own line.");
++  const found = findNumbers(text);
++  if (found.length > 1) {
++    return unknownResult(input, text, "There is more than one number here. Put each one on its own line.");
++  }
++  if (found.length === 1) {
++    const otherText = text.split(found[0]).map(trimSeparators).filter((side) => side !== "").join(" … ");
++    if (otherText !== "") {
++      return unknownResult(input, text,
++        `There is other text next to the number: "${shorten(otherText)}". Put only the number on this line.`);
++    }
+   }
+ 
+-  const number = text.replace(/\s/g, "");
++  const number = text.replace(/\s/g, "").toUpperCase();
+   const withoutHyphen = number.replace(/-/g, "");
+ 
+   if (/^F\d{5}$/.test(number)) {
+@@ -75,29 +86,43 @@ function checkLine(input, today) {
+ function cleanText(input) {
+   const text = input
+     .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, "") // invisible characters
+-    .replace(/[\u2010-\u2015\u2212]/g, "-") // long dashes
+-    .toUpperCase();
+-  // Trim twice: the quotes can be outside the label or inside it.
+-  return trimSeparators(removeLabel(trimSeparators(text)));
++    .replace(/[\u2010-\u2015\u2212]/g, "-"); // long dashes
++  // Trim after each step: quotes and brackets can be outside the label or inside it.
++  const withoutListNumber = trimSeparators(removeListNumber(trimSeparators(text)));
++  return trimSeparators(removeLabel(withoutListNumber));
++}
++
++// Removes a list number like "1.", "1)" or "[1]".
++function removeListNumber(text) {
++  return text.replace(/^\d{1,4}[.)\]]\s*/, "");
+ }
+ 
+-// Removes a list number like "1." or "1)" and a label like "CIN", "CIN No:" or "LLPIN".
++// Removes a label like "CIN", "CIN No:" or "LLPIN".
+ // Letters must follow the label, because "CIN 1234" could itself be an LLPIN.
+ function removeLabel(text) {
+-  return text
+-    .replace(/^\d{1,4}[.)]\s*/, "")
+-    .replace(/^(CIN|LLPIN)(\s*(NO|NUMBER))?[\s:.-]+(?=.*[A-Z])/, "");
++  return text.replace(/^(CIN|LLPIN)(\s*(NO|NUMBER))?[\s:.(\[-]+(?=.*[A-Z])/i, "");
+ }
+ 
+-// Removes spaces, tabs, commas, semicolons, full stops and quotes from both ends.
++// Removes spaces, punctuation, quotes, brackets, hyphens and bullets from both ends.
++// \uF0B7 is the bullet that Word uses.
+ function trimSeparators(text) {
+-  return text.replace(/^[\s,;."'“”‘’]+/, "").replace(/[\s,;."'“”‘’]+$/, "");
++  return text
++    .replace(/^[\s,;.:"'“”‘’()[\]{}*•◦‣▪●○·\uF0B7-]+/, "")
++    .replace(/[\s,;.:"'“”‘’()[\]{}*•◦‣▪●○·\uF0B7-]+$/, "");
++}
++
++// Finds the complete numbers in a line, whether or not their codes are right.
++// A CIN can have spaces or hyphens between its parts.
++function findNumbers(text) {
++  const cin = "[A-Z][\\s-]*\\d{5}[\\s-]*[A-Z]{2}[\\s-]*\\d{4}[\\s-]*[A-Z]{3}[\\s-]*\\d{6}";
++  const llpin = "[A-Z]{3}-?\\d{4}";
++  return text.match(new RegExp(`\\b(${cin}|${llpin})\\b`, "gi")) || [];
+ }
+ 
+-// Counts complete numbers in a line, whether or not their codes are right.
+-function countNumbers(text) {
+-  const complete = /\b([A-Z]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}|[A-Z]{3}-?\d{4})\b/g;
+-  return (text.match(complete) || []).length;
++function shorten(text) {
++  const characters = [...text]; // splits by character, so an emoji is never cut in half
++  if (characters.length <= LONGEST_SHOWN) return text;
++  return `${characters.slice(0, LONGEST_SHOWN).join("")}…`;
+ }
+ 
+ function validLlpin(input, number) {
 ```
