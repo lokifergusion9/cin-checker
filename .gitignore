@@ -2,3 +2,6 @@
 .env
 *.pdf
 node_modules/
+
+# Extra words that save_chats.py removes from saved chats. Never commit.
+.private-words
