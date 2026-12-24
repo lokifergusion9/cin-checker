@@ -9,11 +9,22 @@ const BADGES = {
 const KIND_WORDS = { company: "Company", llp: "LLP" };
 const LLP_FACTS = "Listing and company type do not apply to an LLP. State and year are not in the number.";
 const LONGEST_SHOWN = 60; // characters of a pasted line shown on a card
+// Two valid numbers, one with a note, one wrong state and one that is too short.
+const EXAMPLE = [
+  "L17110MH1973PLC019786",
+  "AAA-1234",
+  "L17110MH1973PTC019786",
+  "L17110XX1973PLC019786",
+  "L17110MH1973PLC01978",
+].join("\n");
 
 const box = document.getElementById("numbers");
 const message = document.getElementById("message");
 const list = document.getElementById("results");
 const resultsTitle = document.getElementById("results-title");
+const exampleButton = document.getElementById("example");
+const filter = document.getElementById("filter");
+const invalidOnly = document.getElementById("invalid-only");
 const startMessage = message.textContent; // what the page says before any check
 
 // One row for each line that is not blank, keeping its line number.
@@ -99,11 +110,21 @@ function card(row) {
   return item;
 }
 
+function countStatus(rows, status) {
+  return rows.filter((row) => row.status === status).length;
+}
+
+function countsLine(rows) {
+  return `${rows.length} checked: ${countStatus(rows, "valid")} valid, ` +
+    `${countStatus(rows, "note")} to review, ${countStatus(rows, "invalid")} invalid`;
+}
+
 function showResults() {
   const rows = checkList(box.value, new Date());
   list.textContent = "";
   for (const row of rows) list.append(card(row));
-  message.textContent = rows.length === 0 ? "Paste at least one number first." : "";
+  message.textContent = rows.length === 0 ? "Paste at least one number first." : countsLine(rows);
+  resetFilter(countStatus(rows, "invalid") > 0);
   resultsTitle.hidden = rows.length === 0;
   if (rows.length > 0) goToResults();
 }
@@ -113,7 +134,31 @@ function clearResults() {
   if (message.textContent === startMessage) return; // nothing to clear
   list.textContent = "";
   resultsTitle.hidden = true;
+  resetFilter(false);
   message.textContent = startMessage;
+}
+
+// Every check starts with all cards showing. The filter is offered only if it is useful.
+function resetFilter(isUseful) {
+  filter.hidden = !isUseful;
+  invalidOnly.checked = false;
+  applyFilter();
+}
+
+// style.css hides the other cards.
+function applyFilter() {
+  list.classList.toggle("invalid-only", invalidOnly.checked);
+}
+
+function showExample() {
+  box.value = EXAMPLE;
+  updateExampleButton();
+  showResults();
+}
+
+// Hidden while the box has text, so the example never replaces someone's list.
+function updateExampleButton() {
+  exampleButton.hidden = box.value !== "";
 }
 
 // Brings the results into view, and takes keyboard and screen reader users there.
@@ -123,6 +168,11 @@ function goToResults() {
 }
 
 document.getElementById("check").addEventListener("click", showResults);
+exampleButton.addEventListener("click", showExample);
+invalidOnly.addEventListener("change", applyFilter);
 box.addEventListener("input", clearResults);
+box.addEventListener("input", updateExampleButton);
+// A browser can put old text back in the box when the page is reopened.
+window.addEventListener("pageshow", updateExampleButton);
 // The pasted text is in the box only after the paste event, so wait one tick.
 box.addEventListener("paste", () => setTimeout(showResults, 0));

@@ -2,7 +2,7 @@
 
 Paste a list of Indian company numbers (CIN) or LLP numbers (LLPIN), one per line, and see what each one means: valid or not and why, company or LLP, listed or unlisted, state, year and company type.
 
-> Work in progress: the page is live. Next: a final test and extras.
+> Work in progress: the page is live. Next: a first-time visitor tries it, then the README and video.
 
 **Live page:** https://lokifergusion9.github.io/cin-checker/
 

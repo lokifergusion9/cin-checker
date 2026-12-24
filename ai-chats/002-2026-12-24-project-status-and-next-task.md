@@ -3,7 +3,7 @@
 
 - Session: `60b40bfe-868c-424b-8c56-f286725920c2`
 - Started: 2026-12-24 07:00 +0530
-- Prompts: 4
+- Prompts: 6
 
 ## Prompt · 2026-12-24 07:00:50
 
@@ -2957,3 +2957,423 @@ Update tasks, save chats and scan for private details
 ```json
 30000
 ```
+
+## Result: Bash · 2026-12-24 07:14:23
+
+```text
+Saved 1 changed file(s) in ai-chats/
+  002-2026-12-24-project-status-and-next-task.md
+
+ai-chats/README.md | private words 0 | emails [] | new phones set() | home paths 0
+ai-chats/002-2026-12-24-project-status-and-next-task.md | private words 0 | emails [] | new phones set() | home paths 0
+ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md | private words 0 | emails [] | new phones set() | home paths 0
+docs/TASKS.md | private words 0 | emails [] | new phones set() | home paths 0
+ M ai-chats/002-2026-12-24-project-status-and-next-task.md
+ M ai-chats/README.md
+ M docs/TASKS.md
+```
+
+## Tool call: Bash · 2026-12-24 07:14:27
+
+**command**
+
+```text
+set -e
+git add docs/TASKS.md ai-chats
+git commit -q -F - <<'M'
+T7 part 1: all 37 inputs match SPEC.md on the live page
+
+- TASKS.md: records the result. T7 stays open until a new person has tried
+  the page. No code changed.
+- ai-chats: latest chat saved and checked for private details.
+M
+git push -q origin main; git log -1 --format='%h %s [trailers:%(trailers)]'; h=$(git rev-parse HEAD)
+for i in $(seq 1 16); do s=$(gh api "repos/lokifergusion9/cin-checker/actions/runs?head_sha=$h" --jq '.workflow_runs[0]|"\(.status) \(.conclusion)"' || true); case "$s" in completed*) break;; esac; sleep 3; done; echo "deploy: $s"
+for f in index.html app.js style.css validator.js; do (curl -s -m 8 "https://lokifergusion9.github.io/cin-checker/$f?v=$h" | cmp -s - $f && echo "$f live = local" || echo "$f DIFFERENT") & done; wait
+git status -sb
+```
+
+**description**
+
+```text
+Commit, push and confirm the deploy succeeds
+```
+
+**timeout**
+
+```json
+75000
+```
+
+## Result: Bash · 2026-12-24 07:15:15
+
+```text
+758dfde T7 part 1: all 37 inputs match SPEC.md on the live page [trailers:]
+deploy: completed success
+app.js live = local
+style.css live = local
+index.html live = local
+validator.js live = local
+## main...origin/main
+```
+
+## Reply · 2026-12-24 07:15:30
+
+**All 37 inputs match SPEC.md on the live page, with no mismatches at 375px or 1280px.** I left T7 unticked because a new person still has to try the page.
+
+I ran them in Chrome on this Mac and compared the badge, messages, facts and marked parts on each card. I also gave the test one wrong expectation on purpose, and it caught it.
+
+"Brief" is `L17110MH1973PLC019786`. "Brief facts" means Listed, Maharashtra, 1973, Public limited.
+
+| No. | Input | Expected | Actual on the live page | Match |
+| --- | --- | --- | --- | --- |
+| 1 | Brief | Valid, with facts | Valid format, brief facts | ✓ |
+| 2 | `AAA-1234` | Valid LLP | Valid format, LLP; says which facts don't apply or aren't in the number | ✓ |
+| 3 | Brief in small letters | Valid | Valid format, brief facts | ✓ |
+| 4 | Spaces around, inside | Valid | Both Valid format, brief facts | ✓ |
+| 5 | `AAA1234`, `aaa 1234` | Valid, hyphen note | Both "Valid, see note": normally written with a hyphen | ✓ |
+| 6 | Last digit missing | Invalid, 20 characters | "This has 20 characters. A CIN has 21." | ✓ |
+| 7 | One extra digit | Invalid, 22 characters | "This has 22 characters. A CIN has 21." | ✓ |
+| 8 | Starts with X | Invalid, L or U | "Starts with X…"; Listing marked | ✓ |
+| 9 | Letter O in industry code | Invalid, suggest zero, don't correct | "Did you mean zero?"; still shows `1711O` | ✓ |
+| 10 | State XX | Invalid | "XX is not a state code we know."; State marked | ✓ |
+| 11 | Year 2027 | Invalid, future | "2027 is in the future."; Incorporated marked | ✓ |
+| 12 | Type ABC | Invalid | "ABC is not a company type we know."; Type marked | ✓ |
+| 13 | Ends `01978A` | Invalid, 6 digits | "…must be 6 digits. This has "01978A"."; Registration marked | ✓ |
+| 14 | Four mistakes | All four listed | Four messages, four parts marked | ✓ |
+| 15 | Company from 1863 | Valid | Valid format, 1863 | ✓ |
+| 16 | State TG, then TS | Both Telangana | Both Valid format, Telangana | ✓ |
+| 17 | State PN | Pune ROC | Valid format, Maharashtra (Pune ROC) | ✓ |
+| 18 | Listed private company | Valid with a note | "Valid, see note": unusual, worth checking | ✓ |
+| 19 | `AA-1234`, `AAAA-1234`, `AAA-123` | Invalid LLPIN | All three: "An LLPIN has 3 letters and 4 digits…" | ✓ |
+| 20 | Long dash from Word | Valid | Valid format, LLP | ✓ |
+| 21 | Invisible characters | Valid | Valid format, brief facts | ✓ |
+| 22 | `CIN:` before it | Valid | Valid format, brief facts | ✓ |
+| 23 | Two numbers on one line | Invalid | "There are two numbers here. Put each one on its own line." | ✓ |
+| 24 | Same number twice | Second marked as a repeat | Both shown; second says "Same number as line 1." | ✓ |
+| 25 | Blank lines between | Ignored | 2 cards, with the correct line numbers | ✓ |
+| 26 | `F01234` | Invalid, FCRN | "This looks like a foreign company number (FCRN), not a CIN." | ✓ |
+| 27 | `hello`, `12345`, 😀, `<b>x</b>` | Invalid, plain text | All "This is not a CIN or LLPIN.", shown as typed | ✓ |
+| 28 | 5,000 characters | Invalid, shortened | Invalid, 60 characters and "…", no sideways scroll | ✓ |
+| 29 | 1,000 lines | All checked, page usable | 1,000 correct cards; whole test step took 0.6 s | ✓ |
+| 30 | Nothing, only spaces | Friendly message | "Paste at least one number first." | ✓ |
+| 31 | Comma, semicolon, tabs, quotes | Valid | All Valid format, brief facts | ✓ |
+| 32 | `CIN` before it | Valid | Valid format, brief facts | ✓ |
+| 33 | `CIN No:` before it | Valid | Valid format, brief facts | ✓ |
+| 34 | Full stop at the end | Valid | Valid format, brief facts | ✓ |
+| 35 | `1.` before it | Valid | Valid format, brief facts | ✓ |
+| 36 | `LLPIN AAA-1234` | Valid | Valid format, LLP | ✓ |
+| 37 | Hyphens between parts | Valid | Valid format, brief facts | ✓ |
+
+**Code and decisions:** no code changed, so I added nothing to DECISIONS.md.
+
+**Pushed:** `758dfde` updates TASKS.md and the saved chats, with no Co-Authored-By line. The deploy succeeded, and the private-details check found nothing new.
+
+**To finish T7**
+1. **Your phone:** open https://lokifergusion9.github.io/cin-checker/, paste a few numbers, and check that nothing scrolls sideways or is hard to tap.
+2. **A new person:** give them the link and these two numbers, without explaining the page: `L17110XX1973PLC019786` and `AAA-1234`. Ask "What does this tell you?" and write down what they do and say, word for word.
+
+Send me both and I'll suggest any changes before touching the code.
+
+## Prompt · 2026-12-24 07:20:13
+
+```text
+i typed in my phone any randon number it showed me invalid with detailed description that was write but in second part when i check these CIN and AIN in another phone then i get to know that in L17110XX1973PLC019786 XX is nota astate code we know rest was vaild but overall invalis company and LLP was in valide format
+```
+
+## Reply · 2026-12-24 07:20:20
+
+Both phones showed the right results:
+
+- **Random number:** Invalid, with a reason. That's correct.
+- **`L17110XX1973PLC019786`:** Invalid, with only XX marked as wrong. The other parts are fine, but one wrong part makes the whole number invalid.
+- **`AAA-1234`:** LLP, Valid format. That's correct.
+
+You also understood what was wrong from the page alone, which is what it's meant to do. Nothing here needs a code change, so I haven't changed or committed anything.
+
+**Before I tick T7, I need to know two things:**
+1. **Who used the second phone?** It sounds like you did. T7 needs someone who hasn't seen the page before, because you already know what it does. If it was someone else, tell me what they did and said, in their own words.
+2. **Was anything awkward on either phone?** For example, did the page move sideways, was any text too small, or was the button hard to tap?
+
+If it was you, ask a friend or family member to spend two minutes on it. Send them the link and the two numbers, ask "What does this tell you?", and don't help them. Even "I don't know what LLP means" is useful.
+
+Once you reply, I'll record both checks in TASKS.md, tick T7 if a new person has tried it, then commit and push. If they got stuck anywhere, I'll suggest a fix first.
+
+## Prompt · 2026-12-24 07:21:32
+
+```text
+nothing awkward btw i check ed in my phone both as i dont have any other now should we start T8
+```
+
+## Reply · 2026-12-24 07:21:53
+
+Yes. I'll record your phone check and leave T7 open, because it still needs someone new. You can do that any time before the deadline.
+
+**T8 plan**
+1. **"Try an example":** one click fills the box with five mixed numbers from SPEC.md and checks them, as pasting does. The button hides when the box has text, so it can't wipe someone's list.
+2. **Counts:** one line above the cards, like "5 checked: 2 valid, 1 to review, 2 invalid". Screen readers will read it out too.
+3. **"Show invalid only":** a checkbox that appears only when something is invalid, and turns off at each new check so no results are hidden by surprise.
+
+## Tool call: Bash · 2026-12-24 07:22:16
+
+**command**
+
+```text
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('index.html',[
+('''      <button id="check" type="button">Check numbers</button>
+''','''      <button id="check" type="button">Check numbers</button>
+      <button id="example" class="secondary" type="button">Try an example</button>
+'''),
+('''    <ol id="results"></ol>''','''    <label id="filter" hidden><input id="invalid-only" type="checkbox"> Show invalid only</label>
+    <ol id="results"></ol>'''),
+])
+edit('app.js',[
+('''const LONGEST_SHOWN = 60; // characters of a pasted line shown on a card
+''','''const LONGEST_SHOWN = 60; // characters of a pasted line shown on a card
+// Two valid numbers, one with a note, one wrong state and one that is too short.
+const EXAMPLE = [
+  "L17110MH1973PLC019786",
+  "AAA-1234",
+  "L17110MH1973PTC019786",
+  "L17110XX1973PLC019786",
+  "L17110MH1973PLC01978",
+].join("\\n");
+'''),
+('''const startMessage = ''','''const exampleButton = document.getElementById("example");
+const filter = document.getElementById("filter");
+const invalidOnly = document.getElementById("invalid-only");
+const startMessage = '''),
+('''function showResults() {
+  const rows = checkList(box.value, new Date());
+''','''function countStatus(rows, status) {
+  return rows.filter((row) => row.status === status).length;
+}
+
+function countsLine(rows) {
+  return `${rows.length} checked: ${countStatus(rows, "valid")} valid, ` +
+    `${countStatus(rows, "note")} to review, ${countStatus(rows, "invalid")} invalid`;
+}
+
+function showResults() {
+  const rows = checkList(box.value, new Date());
+'''),
+('''  message.textContent = rows.length === 0 ? "Paste at least one number first." : "";
+''','''  message.textContent = rows.length === 0 ? "Paste at least one number first." : countsLine(rows);
+  resetFilter(countStatus(rows, "invalid") > 0);
+'''),
+('''  resultsTitle.hidden = true;
+  message.textContent = startMessage;
+}
+''','''  resultsTitle.hidden = true;
+  resetFilter(false);
+  message.textContent = startMessage;
+}
+
+// Every check starts with all cards showing. The filter is offered only if it is useful.
+function resetFilter(isUseful) {
+  filter.hidden = !isUseful;
+  invalidOnly.checked = false;
+  applyFilter();
+}
+
+// style.css hides the other cards.
+function applyFilter() {
+  list.classList.toggle("invalid-only", invalidOnly.checked);
+}
+
+function showExample() {
+  box.value = EXAMPLE;
+  updateExampleButton();
+  showResults();
+}
+
+// Hidden while the box has text, so the example never replaces someone's list.
+function updateExampleButton() {
+  exampleButton.hidden = box.value !== "";
+}
+'''),
+('''box.addEventListener("input", clearResults);
+''','''exampleButton.addEventListener("click", showExample);
+invalidOnly.addEventListener("change", applyFilter);
+box.addEventListener("input", clearResults);
+box.addEventListener("input", updateExampleButton);
+// A browser can put old text back in the box when the page is reopened.
+window.addEventListener("pageshow", updateExampleButton);
+'''),
+])
+edit('style.css',[
+('''button:hover { background: #693a7c; }
+''','''button:hover { background: #693a7c; }
+.secondary { margin-top: 0; color: var(--purple); background: #fff; border: 1px solid var(--purple); }
+.secondary:hover { background: #f7f2f9; }
+'''),
+('textarea:focus-visible, button:focus-visible {','textarea:focus-visible, button:focus-visible, input:focus-visible {'),
+('''ol { list-style''','''#filter { margin: 0 0 6px; padding: 10px 0; cursor: pointer; }
+#invalid-only { width: 20px; height: 20px; margin: 0 6px 0 0; vertical-align: -4px; accent-color: var(--purple); }
+.invalid-only .card:not(.invalid) { display: none; }
+
+ol { list-style'''),
+])
+E
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+python3 - <<'E'
+S="/private/tmp/claude-501/s/701552538137/scratchpad/"
+s=open(S+"t7.py").read()
+i=s.index("rows=[]\ndef add")
+base=s[:i].replace('URL="https://lokifergusion9.github.io/cin-checker/?t7=%d"%os.getpid()','URL="file://"+ROOT+"/index.html"').replace("startsWith('https')","startsWith('file')")
+open(S+"t8.py","w").write(base+r'''
+bad=0
+def ok(n,v,x=""):
+    global bad; bad+=not v; print("PASS" if v else "FAIL",n,x)
+def shot(n): open(f"{S}/t8-{n}-{W}.png","wb").write(base64.b64decode(c("Page.captureScreenshot",format="png")["data"]))
+def tap(sel):
+    x,y=js("(()=>{const b=document.querySelector('%s');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return[r.x+Math.min(r.width/2,60),r.y+r.height/2]})()"%sel)
+    for t in("mousePressed","mouseReleased"): c("Input.dispatchMouseEvent",type=t,x=x,y=y,button="left",clickCount=1)
+msg=lambda:js("message.textContent"); vis=lambda:js("[...list.children].filter(l=>l.offsetHeight>0).map(l=>l.querySelector('.badge').textContent.slice(2))")
+wide=lambda:js("document.documentElement.scrollWidth")
+go("",W); ok("start: example shown, filter hidden",js("example.offsetHeight>=44&&filter.offsetHeight==0")); ok("start fits",wide()<=W); shot("start")
+tap("#example"); r=js(READ)
+ok("N2 fills box and checks",js("box.value===EXAMPLE") and [x["badge"] for x in r]==[V,V,N,I,I]); ok("N2 button hidden with text",js("exampleButton.offsetHeight==0"))
+ok("N3 counts",msg()=="5 checked: 2 valid, 1 to review, 2 invalid",msg()); ok("focus on results",js("document.activeElement.id")=="results-title"); ok("filter target 44px",js("filter.offsetHeight")>=44,js("filter.offsetHeight")); ok("example fits",wide()<=W); shot("example")
+tap("#filter"); ok("N4 only invalid visible",vis()==[I,I],vis()); ok("filter fits",wide()<=W); shot("filter")
+tap("#filter"); ok("N4 off shows all",len(vis())==5)
+js("invalidOnly.focus()"); [c("Input.dispatchKeyEvent",type=t,key=" ",code="Space",windowsVirtualKeyCode=32,**({"text":" "} if t=="keyDown" else {})) for t in("keyDown","keyUp")]; ok("N4 works by keyboard",vis()==[I,I])
+r=run("AAA-1234\n"+B); ok("new check resets filter, hides it when none invalid",vis()==[V,V] and js("filter.offsetHeight==0&&!invalidOnly.checked"),msg())
+run("hello"); tap("#filter"); js("box.focus()"); c("Input.insertText",text="x"); ok("typing clears counts and filter",js("list.children.length==0&&filter.offsetHeight==0&&message.textContent==startMessage&&!list.classList.contains('invalid-only')"))
+ok("own text keeps example hidden",js("exampleButton.offsetHeight==0")); run(""); ok("empty: message, example back",msg()=="Paste at least one number first." and js("exampleButton.offsetHeight>0&&filter.offsetHeight==0"))
+S7=[B,"AAA-1234","L17110XX1973PLC019786","hello"]; r=run("\n".join(S7[i%4].replace("019786",str(100000+i)).replace("1234",str(1000+i)) for i in range(1000)))
+ok("1,000 counts match cards",msg()=="1000 checked: 500 valid, 0 to review, 500 invalid" and len(r)==1000,msg())
+ms=js("(()=>{const a=performance.now();invalidOnly.click();document.body.offsetHeight;return performance.now()-a})()"); ok("1,000 filter",vis()==[I]*500 and wide()<=W,f"{ms:.0f} ms")
+go("../tests.html" if 0 else "",W); c("Page.navigate",url="file://"+ROOT+"/tests.html"); time.sleep(1); t=js("document.getElementById('summary').textContent"); ok("unit tests",t=="114 of 114 tests passed",t)
+print(f"== {W}px failures: {bad}"); p.kill()
+''')
+# T7 regression on the local files
+open(S+"t7local.py","w").write(s.replace('URL="https://lokifergusion9.github.io/cin-checker/?t7=%d"%os.getpid()','URL="file://"+ROOT+"/index.html"').replace("startsWith('https')","startsWith('file')"))
+E
+for w in 375 1280; do for t in t8 t7local; do (perl -e 'alarm 55; exec @ARGV' python3 $S/$t.py $w > $S/$t-$w.txt 2>&1) & done; done; wait
+cat $S/t8-375.txt $S/t8-1280.txt; for w in 375 1280; do grep -E '^==|MISMATCH|Error' $S/t7local-$w.txt; done; git diff --stat
+```
+
+**description**
+
+```text
+Build T8 and test it with all 37 inputs at both widths in parallel
+```
+
+**timeout**
+
+```json
+75000
+```
+
+## Result: Bash · 2026-12-24 07:22:20
+
+```text
+PASS start: example shown, filter hidden 
+PASS start fits 
+PASS N2 fills box and checks 
+PASS N2 button hidden with text 
+PASS N3 counts 5 checked: 2 valid, 1 to review, 2 invalid
+PASS focus on results 
+PASS filter target 44px 44
+PASS example fits 
+PASS N4 only invalid visible ['Invalid', 'Invalid']
+PASS filter fits 
+PASS N4 off shows all 
+PASS N4 works by keyboard 
+PASS new check resets filter, hides it when none invalid 2 checked: 2 valid, 0 to review, 0 invalid
+PASS typing clears counts and filter 
+PASS own text keeps example hidden 
+PASS empty: message, example back 
+PASS 1,000 counts match cards 1000 checked: 500 valid, 0 to review, 500 invalid
+PASS 1,000 filter 3 ms
+PASS unit tests 114 of 114 tests passed
+== 375px failures: 0
+PASS start: example shown, filter hidden 
+PASS start fits 
+PASS N2 fills box and checks 
+PASS N2 button hidden with text 
+PASS N3 counts 5 checked: 2 valid, 1 to review, 2 invalid
+PASS focus on results 
+PASS filter target 44px 44
+PASS example fits 
+PASS N4 only invalid visible ['Invalid', 'Invalid']
+PASS filter fits 
+PASS N4 off shows all 
+PASS N4 works by keyboard 
+PASS new check resets filter, hides it when none invalid 2 checked: 2 valid, 0 to review, 0 invalid
+PASS typing clears counts and filter 
+PASS own text keeps example hidden 
+PASS empty: message, example back 
+PASS 1,000 counts match cards 1000 checked: 500 valid, 0 to review, 500 invalid
+PASS 1,000 filter 3 ms
+PASS unit tests 114 of 114 tests passed
+== 1280px failures: 0
+== 375px: 37 inputs, 56 checks, mismatches: []; wrong expectation caught: True
+== 1280px: 37 inputs, 56 checks, mismatches: []; wrong expectation caught: True
+ .../002-2026-12-24-project-status-and-next-task.md | 143 ++++++++++++++++++++-
+ ai-chats/README.md                                 |   2 +-
+ app.js                                             |  52 +++++++-
+ index.html                                         |   2 +
+ style.css                                          |   8 +-
+ 5 files changed, 203 insertions(+), 4 deletions(-)
+```
+
+## Reply · 2026-12-24 07:22:22
+
+Everything passes at both widths, including all 37 inputs again. Next I'll look at the page itself.
+
+## Tool call: Read · 2026-12-24 07:22:22
+
+**file_path**
+
+```text
+/private/tmp/claude-501/s/701552538137/scratchpad/t8-start-375.png
+```
+
+## Result: Read · 2026-12-24 07:22:22
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-6.png)
+
+## Tool call: Read · 2026-12-24 07:22:22
+
+**file_path**
+
+```text
+/private/tmp/claude-501/s/701552538137/scratchpad/t8-example-375.png
+```
+
+## Result: Read · 2026-12-24 07:22:23
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-7.png)
+
+## Tool call: Read · 2026-12-24 07:22:23
+
+**file_path**
+
+```text
+/private/tmp/claude-501/s/701552538137/scratchpad/t8-filter-1280.png
+```
+
+## Result: Read · 2026-12-24 07:22:23
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-8.png)
+
+## Tool call: Read · 2026-12-24 07:22:23
+
+**file_path**
+
+```text
+/private/tmp/claude-501/s/701552538137/scratchpad/t8-start-1280.png
+```
+
+## Result: Read · 2026-12-24 07:22:23
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-9.png)

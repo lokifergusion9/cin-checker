@@ -11,7 +11,7 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
 | [x] | **T5 Design:** labelled parts with the wrong one marked (N1), type, spacing, colour | `style.css`, `app.js` | R9, R10, R20, N1 | You have compared it with filesure.in and are happy | 30 min |
 | [x] | **T6 Hard states and phone:** empty, wrong, very long, 375px | `style.css`, `app.js` | R11, R12, R20 | Inputs 28-30 work; no sideways scroll at 375px and 1280px | 15 min |
 | [ ] | **T7 Final test:** all 37 inputs on the live page, and one new person tries it | fixes only | R2, R9, R19 | All 37 match SPEC.md | 15 min |
-| [ ] | **T8 Extras:** example button, then counts, then invalid-only filter | `index.html`, `app.js`, `style.css` | N2-N4 | Each works at 375px | 20 min |
+| [x] | **T8 Extras:** example button, then counts, then invalid-only filter | `index.html`, `app.js`, `style.css` | N2-N4 | Each works at 375px | 20 min |
 | [ ] | **T9 If time:** CSV export, then privacy note | `index.html`, `app.js` | N5, N6 | CSV opens in Excel; no network requests after loading | 15 min |
 | [ ] | **T10 README and logs:** live link, screenshots, real decisions and AI mistakes | `README.md`, `docs/` | R14, R21 | No placeholders left | 10 min |
 | [ ] | **T11 Understand it:** explain each file aloud, make one small change yourself | none | R22 | Done without help | 10 min |
@@ -23,17 +23,15 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
 
 ## Notes for the next session
 
-Next task: finish **T7**. Work is on `main`. A push updates the live page.
+Next task: **T9**, if there is time. **T7** is still open. Work is on `main`. A push updates the live page.
 
 **T7 so far** (24 December 2026)
 - Done: all 37 inputs match SPEC.md on the live page, in Chrome on a Mac at 375px and 1280px. No code changed.
-- Not done: one new person tries the page, and Lokesh opens it on a real phone. Tick T7 after the new person has tried it.
+- Done: Lokesh tried it on their own phone, before T8 was added. The results were right and nothing was awkward.
+- Not done: one new person tries the page. Nobody was available on 24 December. Tick T7 after someone has.
 
 **T6 results** (Chrome on a Mac, 375px and 1280px)
 - 1,000 lines: about 65 ms from click to drawn, and about 205 ms with the processor slowed 4 times to imitate a phone. Clearing them takes about 6 ms, or 22 ms slowed.
-
-**For T8**
-- Screen readers get no "5 checked" message after a check; focus only moves to the "Results" heading. The counts line can do this.
 
 **Worth fixing later**
 - Three numbers on one line still says "There are two numbers here".
@@ -42,7 +40,7 @@ Next task: finish **T7**. Work is on `main`. A push updates the live page.
 - `tests.html` covers `validator.js` only. Repeats, blank lines and the page itself were checked in Chrome by hand-written scripts that are not in the repo.
 
 **Not checked yet**
-- A real phone, including with 1,000 lines. So far only Chrome on a Mac at 375px wide.
+- On a real phone: 1,000 lines, and the T8 extras. So far only in Chrome on a Mac at 375px wide.
 - The design next to filesure.in: the screenshot never reached Claude, so the style comes from the careers page in the brief.
 - Codes marked UNVERIFIED in RESEARCH.md. Real CINs with FLC, GAP, OD, LH, CG or DC on the MCA site would settle them.
 

@@ -19,11 +19,13 @@
       <label for="numbers">Numbers to check</label>
       <textarea id="numbers" rows="5" spellcheck="false" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
       <button id="check" type="button">Check numbers</button>
+      <button id="example" class="secondary" type="button">Try an example</button>
       <p class="small">"Valid format" means the number follows the rules. It does not prove the company exists.</p>
     </section>
 
     <h2 id="results-title" tabindex="-1" hidden>Results</h2>
     <p id="message" role="status">Results will appear here, one for each line. For example, L17110MH1973PLC019786 is a listed public company in Maharashtra.</p>
+    <label id="filter" hidden><input id="invalid-only" type="checkbox"> Show invalid only</label>
     <ol id="results"></ol>
   </main>
 
