@@ -37,6 +37,14 @@ const COMPANY_TYPES = {
 // Our own cut-off, not an official one. Real CINs go back to at least 1863.
 const EARLIEST_YEAR = 1850;
 
+// Capital letters from the Cyrillic and Greek alphabets that look like English ones.
+const LOOK_ALIKES = {
+  "\u0410": "A", "\u0412": "B", "\u0421": "C", "\u0415": "E", "\u041D": "H", "\u0406": "I", "\u0408": "J",
+  "\u041A": "K", "\u041C": "M", "\u041E": "O", "\u0420": "P", "\u0405": "S", "\u0422": "T", "\u0425": "X",
+  "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0396": "Z", "\u0397": "H", "\u0399": "I", "\u039A": "K",
+  "\u039C": "M", "\u039D": "N", "\u039F": "O", "\u03A1": "P", "\u03A4": "T", "\u03A5": "Y", "\u03A7": "X",
+};
+
 // Longer pasted text is cut on screen. The check always uses the whole line.
 const LONGEST_SHOWN = 60;
 
@@ -55,14 +63,19 @@ function checkLine(input, today) {
   }
   if (found.length === 1) {
     const otherText = text.split(found[0]).map(trimSeparators).filter((side) => side !== "").join(" … ");
-    if (otherText !== "") {
-      return unknownResult(input, text,
-        `There is other text next to the number: "${shorten(otherText)}". Put only the number on this line.`);
-    }
+    if (otherText !== "") return otherTextResult(input, found[0], otherText, today);
   }
 
   const number = text.replace(/\s/g, "").toUpperCase();
   const withoutHyphen = number.replace(/-/g, "");
+
+  const wrongCharacters = characterProblems(number);
+  if (wrongCharacters.length > 0 && isCloseToNumber(number)) {
+    const plain = plainText(number);
+    return makeResult(input, number, isCloseToCin(plain) ? "company" : "llp", {
+      problems: [...wrongCharacters, ...checkLine(plain, today).problems],
+    });
+  }
 
   if (/^F\d{5}$/.test(number)) {
     return unknownResult(input, number, "This looks like a foreign company number (FCRN), not a CIN.");
@@ -112,11 +125,50 @@ function trimSeparators(text) {
 }
 
 // Finds the complete numbers in a line, whether or not their codes are right.
-// A CIN can have spaces or hyphens between its parts.
+// If there are none, finds words that look like a mistyped number.
 function findNumbers(text) {
+  // A CIN can have spaces or hyphens between its parts.
   const cin = "[A-Z][\\s-]*\\d{5}[\\s-]*[A-Z]{2}[\\s-]*\\d{4}[\\s-]*[A-Z]{3}[\\s-]*\\d{6}";
   const llpin = "[A-Z]{3}-?\\d{4}";
-  return text.match(new RegExp(`\\b(${cin}|${llpin})\\b`, "gi")) || [];
+  // No letter, digit or hyphen may touch the number, or it is only part of something longer.
+  const complete = new RegExp(`(^|[^\\w-])(${cin}|${llpin})(?![\\w-])`, "gi");
+  const numbers = [...text.matchAll(complete)].map((match) => match[2]);
+  if (numbers.length > 0) return numbers;
+  return text.split(/[\s,;|]+/).map(trimSeparators).filter(isCloseToNumber);
+}
+
+// The English letter or digit that a character looks like, or the character itself.
+function plainCharacter(character) {
+  return LOOK_ALIKES[character] || character.normalize("NFKC"); // NFKC turns a wide "１" into "1"
+}
+
+// Used only to recognise a mistyped number and find its other problems. We never show it.
+function plainText(text) {
+  return [...text.toUpperCase()].map(plainCharacter).join("").replace(/[^A-Z0-9]/g, "");
+}
+
+function isCloseToCin(plain) {
+  const digits = plain.replace(/\D/g, "");
+  return plain.length >= 18 && plain.length <= 24 && digits.length >= 10;
+}
+
+// An LLPIN is short, so other words can look like one. We need a character in the middle, as in AAA/1234.
+function isCloseToNumber(text) {
+  const characters = [...text.toUpperCase()].map(plainCharacter).join("");
+  return isCloseToCin(plainText(text)) || /^[A-Z]{2,4}[^A-Z0-9]\d{3,5}$/.test(characters);
+}
+
+// Says which characters cannot be in a CIN or LLPIN. We suggest a fix but never make it.
+function characterProblems(number) {
+  const problems = [...number].map((character, index) => {
+    if (/[A-Z0-9-]/.test(character)) return null;
+    const plain = plainCharacter(character);
+    if (/^[A-Z0-9]$/.test(plain)) {
+      return `Character ${index + 1} looks like "${plain}", but it is a different character. Type ${plain} again.`;
+    }
+    return `"${character}" cannot be in a CIN or LLPIN. Use only letters, digits and hyphens.`;
+  });
+  return [...new Set(problems)].filter((problem) => problem !== null); // each message once
 }
 
 function shorten(text) {
@@ -205,6 +257,13 @@ function cinNotes(listing, type) {
 
 function llpFacts() {
   return { listed: NOT_APPLICABLE, state: NOT_IN_NUMBER, year: NOT_IN_NUMBER, type: NOT_APPLICABLE };
+}
+
+// One number with other text beside it. The number's own problems are listed too.
+function otherTextResult(input, number, otherText, today) {
+  const result = checkLine(number, today);
+  const problem = `There is other text next to the number: "${shorten(otherText)}". Put only the number on this line.`;
+  return { ...result, input, status: "invalid", problems: [problem, ...result.problems] };
 }
 
 function unknownResult(input, number, problem) {

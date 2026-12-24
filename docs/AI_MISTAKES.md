@@ -13,9 +13,9 @@ Real mistakes only, newest first. Copy the template for each one.
 
 ## M5: a correct number with text around it got an unhelpful message (24 December 2026)
 - **What the AI did:** Claude's rules handled commas, quotes and labels around a number, but not brackets, bullets or a company name. All of these said only "This is not a CIN or LLPIN." Three numbers on a line said "There are two numbers here."
-- **How it was caught, and by whom:** I found them on the live page. Claude already knew about two of them: in T5 it listed the company name and the three numbers in TASKS.md under "Worth fixing later", then did not fix them or raise them again. It had not noticed brackets or bullets.
+- **How it was caught, and by whom:** on the live page, not by Claude Code. Claude Code already knew about two of them: in T5 it listed the company name and the three numbers in TASKS.md under "Worth fixing later", then did not fix them or raise them again. It had not noticed brackets or bullets.
 - **What was wrong:** the brief asks the page to say exactly what is wrong, and these messages did not. It is the same kind of gap as M2: Claude tested the untidy text it had thought of.
-- **The fix:** brackets and bullets are ignored. Other text next to one number is shown in the message. The message for several numbers now says "more than one number". These are tricky inputs 23 and 38 to 41.
+- **The fix:** brackets and bullets are ignored. Other text next to one number is shown in the message. The message for several numbers now says "more than one number". These are tricky inputs 23 and 38 to 41. A second fix lists what is wrong with a mistyped number next to other text, and names a dot, slash or look-alike letter (inputs 42 to 44).
 - **Where to see it:** `trimSeparators` and `findNumbers` in `validator.js`; the rules before the fix are in commit `2336408`.
 
 ## M4: company cards lost their full number (24 December 2026)

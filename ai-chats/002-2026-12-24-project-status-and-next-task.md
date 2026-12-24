@@ -3,7 +3,7 @@
 
 - Session: `60b40bfe-868c-424b-8c56-f286725920c2`
 - Started: 2026-12-24 07:00 +0530
-- Prompts: 10
+- Prompts: 11
 
 ## Prompt · 2026-12-24 07:00:50
 
@@ -5307,4 +5307,531 @@ index 800e914..87b8983 100644
  }
  
  function validLlpin(input, number) {
+```
+
+## Reply · 2026-12-24 07:43:24
+
+The messages are clear and the code change is as intended. Now I'll commit, push, and run all 41 inputs on the live page.
+
+## Tool call: Bash · 2026-12-24 07:43:31
+
+**command**
+
+```text
+set -e
+python3 scripts/save_chats.py | sed -n 1,2p
+python3 - <<'E'
+import re,glob
+words=[w.strip().lower() for w in open('.private-words') if w.strip()]
+known={'919136979390','9136979390','971505235779'}
+for f in glob.glob('ai-chats/*.md')+glob.glob('docs/*.md')+glob.glob('*.js')+['README.md']:
+    t=open(f).read()
+    ph={x for x in re.findall(r'\+\d[\d ]{9,}\d|(?<![\w.-])[6-9]\d{4}[ -]?\d{5}(?![\w-])',t) if re.sub(r'\D','',x) not in known}
+    n=(sum(w in t.lower() for w in words),re.findall(r'[\w.+-]+@[\w-]+\.\w{2,}',t),ph,len(re.findall(r'/Users/[A-Za-z]\w+',t)))
+    assert n==(0,[],set(),0),(f,n)
+print('private details: nothing new')
+E
+git add app.js validator.js validator.test.js README.md docs ai-chats; git status --short
+git commit -q -F - <<'M'
+Say what is wrong when there is text around a number
+
+- validator.js: brackets and bullets around a number are ignored. Other text
+  next to one number is named in the message. Several numbers on a line now
+  say "more than one number" instead of "two". shorten() moved here from
+  app.js, because the new message needs it too.
+- validator.test.js: 32 new tests, 146 in total. SPEC.md: tricky inputs 38-41.
+- AI_MISTAKES.md: M5, found by Lokesh on the live page. README.md, HLD.md and
+  TASKS.md updated.
+- ai-chats: latest chat saved and checked for private details.
+M
+git push -q origin main; git log -1 --format='%h %s'; git log -1 --format=%B | grep -ci co-authored || true
+h=$(git rev-parse HEAD)
+for i in $(seq 1 14); do s=$(gh api "repos/lokifergusion9/cin-checker/actions/runs?head_sha=$h" --jq '.workflow_runs[0]|"\(.status) \(.conclusion)"' || true); case "$s" in completed*) break;; esac; sleep 3; done; echo "deploy: $s"
+S=/private/tmp/claude-501/s/701552538137/scratchpad; U=https://lokifergusion9.github.io/cin-checker
+for f in index.html app.js style.css validator.js validator.test.js; do (curl -s -m 8 "$U/$f?v=$h" | cmp -s - $f && echo "$f live = local" || echo "$f DIFFERENT") & done
+for w in 375 1280; do (perl -e 'alarm 45; exec @ARGV' python3 $S/t7.py $w 2>&1 | grep -E '^==|MISMATCH|Error|after loading') & done
+(perl -e 'alarm 30; exec @ARGV' "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=$S/live11 --virtual-time-budget=8000 --dump-dom "$U/tests.html?v=$h" 2>/dev/null | grep -oE '[0-9]+ of [0-9]+ tests passed' | sed 's/^/live: /') &
+wait; git status -sb
+```
+
+**description**
+
+```text
+Scan, commit, push and test the live page in parallel
+```
+
+**timeout**
+
+```json
+110000
+```
+
+## Result: Bash · 2026-12-24 07:44:22
+
+```text
+Saved 1 changed file(s) in ai-chats/
+  002-2026-12-24-project-status-and-next-task.md
+private details: nothing new
+M  README.md
+M  ai-chats/002-2026-12-24-project-status-and-next-task.md
+M  ai-chats/README.md
+A  ai-chats/files/002-2026-12-24-project-status-and-next-task-15.png
+M  app.js
+M  docs/AI_MISTAKES.md
+M  docs/HLD.md
+M  docs/SPEC.md
+M  docs/TASKS.md
+M  validator.js
+M  validator.test.js
+4c57da5 Say what is wrong when there is text around a number
+0
+deploy: completed success
+style.css live = local
+app.js live = local
+index.html live = local
+validator.test.js live = local
+validator.js live = local
+live: 146 of 146 tests passed
+requests after loading, during all checks: []
+== 375px: 41 inputs, 70 checks, mismatches: []; wrong expectation caught: True
+requests after loading, during all checks: []
+== 1280px: 41 inputs, 70 checks, mismatches: []; wrong expectation caught: True
+## main...origin/main
+```
+
+## Reply · 2026-12-24 07:44:28
+
+All of these are fixed, pushed as `4c57da5` and live. On the live site, all 146 tests pass, and all 41 inputs match SPEC.md at 375px and 1280px.
+
+| Pasted line | Before | Now |
+| --- | --- | --- |
+| `(L17110MH1973PLC019786)`, also `[…]`, `{…}` and `CIN (…)` | This is not a CIN or LLPIN | Valid format |
+| `• AAA-1234`, also `*`, `-` and Word's bullet | This is not a CIN or LLPIN | Valid format |
+| `Example Traders Ltd L17110MH1973PLC019786` | This is not a CIN or LLPIN | There is other text next to the number: "Example Traders Ltd". Put only the number on this line. |
+| Three numbers on one line | There are two numbers here | There is more than one number here. Put each one on its own line. |
+
+- **Tests:** I added 32, and four new tricky inputs (38 to 41) in SPEC.md. Run against the old rules, 29 of the 146 tests fail, so they do catch these problems.
+- **Log:** this is **M5** in [AI_MISTAKES.md](docs/AI_MISTAKES.md). It says you found the problems on the live page, because your message says "I found these". If the second Claude chat found them, tell me and I'll correct M5 and the README.
+- **My part in it:** M5 also says I already knew about the company name and the three numbers. I listed them in TASKS.md during T5, but didn't fix them or raise them again.
+- **Private details:** the check found nothing new, and the commit has no Co-Authored-By line.
+
+**Two things to know**
+- A company name next to a *mistyped* number, such as one with a digit missing, still says only "This is not a CIN or LLPIN". It's listed in TASKS.md. I'd fix it next, because FileSure will paste tricky numbers.
+- A line with only bullets or brackets on it is now skipped like a blank line.
+
+Want me to fix the mistyped-number case too?
+
+## Prompt · 2026-12-24 07:49:02
+
+```text
+Yes, fix the mistyped-number case too. Also, when a line has dots, slashes or a
+look-alike letter, say which character is the problem.
+
+Correct M5 and the README: I did not find those problems. I
+found them on the live page.
+
+Add tests, commit (no Co-Authored-By line), check the saved chats for private
+details, and push.
+```
+
+## Reply · 2026-12-24 07:50:16
+
+I'll start with the code. The new rules look for something close to a CIN or LLPIN, name the character that's wrong, and keep the number's own problems in the list.
+
+## Tool call: Bash · 2026-12-24 07:50:39
+
+**command**
+
+```text
+set -e
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('validator.js',[
+('''// Longer pasted text is cut''','''// Capital letters from the Cyrillic and Greek alphabets that look like English ones.
+const LOOK_ALIKES = {
+  "\\u0410": "A", "\\u0412": "B", "\\u0421": "C", "\\u0415": "E", "\\u041D": "H", "\\u0406": "I", "\\u0408": "J",
+  "\\u041A": "K", "\\u041C": "M", "\\u041E": "O", "\\u0420": "P", "\\u0405": "S", "\\u0422": "T", "\\u0425": "X",
+  "\\u0391": "A", "\\u0392": "B", "\\u0395": "E", "\\u0396": "Z", "\\u0397": "H", "\\u0399": "I", "\\u039A": "K",
+  "\\u039C": "M", "\\u039D": "N", "\\u039F": "O", "\\u03A1": "P", "\\u03A4": "T", "\\u03A5": "Y", "\\u03A7": "X",
+};
+
+// Longer pasted text is cut'''),
+('''    if (otherText !== "") {
+      return unknownResult(input, text,
+        `There is other text next to the number: "${shorten(otherText)}". Put only the number on this line.`);
+    }
+  }
+''','''    if (otherText !== "") return otherTextResult(input, found[0], otherText, today);
+  }
+'''),
+('''  const withoutHyphen = number.replace(/-/g, "");
+''','''  const withoutHyphen = number.replace(/-/g, "");
+
+  const wrongCharacters = characterProblems(number);
+  if (wrongCharacters.length > 0 && isCloseToNumber(number)) {
+    const plain = plainText(number);
+    return makeResult(input, number, isCloseToCin(plain) ? "company" : "llp", {
+      problems: [...wrongCharacters, ...checkLine(plain, today).problems],
+    });
+  }
+'''),
+('''// Finds the complete numbers in a line, whether or not their codes are right.
+// A CIN can have spaces or hyphens between its parts.
+function findNumbers(text) {
+''','''// Finds the complete numbers in a line, whether or not their codes are right.
+// If there are none, finds words that look like a mistyped number.
+function findNumbers(text) {
+  // A CIN can have spaces or hyphens between its parts.
+'''),
+('''  return text.match(new RegExp(`\\\\b(${cin}|${llpin})\\\\b`, "gi")) || [];
+}
+''','''  // No letter, digit or hyphen may touch the number, or it is only part of something longer.
+  const complete = new RegExp(`(^|[^\\\\w-])(${cin}|${llpin})(?![\\\\w-])`, "gi");
+  const numbers = [...text.matchAll(complete)].map((match) => match[2]);
+  if (numbers.length > 0) return numbers;
+  return text.split(/[\\s,;|]+/).map(trimSeparators).filter(isCloseToNumber);
+}
+
+// The English letter or digit that a character looks like, or the character itself.
+function plainCharacter(character) {
+  return LOOK_ALIKES[character] || character.normalize("NFKC"); // NFKC turns a wide "１" into "1"
+}
+
+// Used only to recognise a mistyped number and find its other problems. We never show it.
+function plainText(text) {
+  return [...text.toUpperCase()].map(plainCharacter).join("").replace(/[^A-Z0-9]/g, "");
+}
+
+function isCloseToCin(plain) {
+  const digits = plain.replace(/\\D/g, "");
+  return plain.length >= 18 && plain.length <= 24 && digits.length >= 10;
+}
+
+// An LLPIN is short, so other words can look like one. We need a character in the middle, as in AAA/1234.
+function isCloseToNumber(text) {
+  const characters = [...text.toUpperCase()].map(plainCharacter).join("");
+  return isCloseToCin(plainText(text)) || /^[A-Z]{2,4}[^A-Z0-9]\\d{3,5}$/.test(characters);
+}
+
+// Says which characters cannot be in a CIN or LLPIN. We suggest a fix but never make it.
+function characterProblems(number) {
+  const problems = [...number].map((character, index) => {
+    if (/[A-Z0-9-]/.test(character)) return null;
+    const plain = plainCharacter(character);
+    if (/^[A-Z0-9]$/.test(plain)) {
+      return `Character ${index + 1} looks like "${plain}", but it is a different character. Type ${plain} again.`;
+    }
+    return `"${character}" cannot be in a CIN or LLPIN. Use only letters, digits and hyphens.`;
+  });
+  return [...new Set(problems)].filter((problem) => problem !== null); // each message once
+}
+'''),
+('''function unknownResult(''','''// One number with other text beside it. The number's own problems are listed too.
+function otherTextResult(input, number, otherText, today) {
+  const result = checkLine(number, today);
+  const problem = `There is other text next to the number: "${shorten(otherText)}". Put only the number on this line.`;
+  return { ...result, input, status: "invalid", problems: [problem, ...result.problems] };
+}
+
+function unknownResult('''),
+])
+edit('validator.test.js',[
+('''function checkOtherText(name, input, otherText) {
+  checkInvalid(name, input,
+    [`There is other text next to the number: "${otherText}". Put only the number on this line.`]);
+}
+''','''function checkOtherText(name, input, otherText, numberProblems = [], wrongParts = []) {
+  const problem = `There is other text next to the number: "${otherText}". Put only the number on this line.`;
+  checkInvalid(name, input, [problem, ...numberProblems], wrongParts);
+}
+'''),
+('''check("Blank line is skipped",''','''check("The number is shown without the other text",
+  checkLine(`Example Ltd ${BRIEF}`, TODAY).number, BRIEF);
+
+// --- Other text next to a mistyped number: both problems are listed ---
+
+checkOtherText("#42 Name, one digit missing", "Example Ltd L17110MH1973PLC01978", "Example Ltd",
+  ["This has 20 characters. A CIN has 21."]);
+checkOtherText("#42 Name, letter O", "L1711OMH1973PLC019786 Example Ltd", "Example Ltd",
+  ["The industry code must be 5 digits, but it has the letter O. Did you mean zero?"], ["Industry"]);
+checkOtherText("#42 Name, unknown state", "Example Ltd L17110XX1973PLC019786", "Example Ltd",
+  ["XX is not a state code we know."], ["State"]);
+checkOtherText("#42 Name, short LLPIN", "Example LLP AAA-123", "Example LLP", [LLPIN_RULE]);
+checkOtherText("Name, slash in an LLPIN", "Example LLP AAA/1234", "Example LLP", [wrongCharacter("/")]);
+checkInvalid("Two mistyped numbers", "L17110MH1973PLC01978, AAA-123", [MORE_THAN_ONE]);
+checkInvalid("Hyphens, two digits missing", "L17110-MH-1973-PLC-0197", ["This has 19 characters. A CIN has 21."]);
+
+// --- Characters that cannot be in a number: say which one ---
+
+function wrongCharacter(character) {
+  return `"${character}" cannot be in a CIN or LLPIN. Use only letters, digits and hyphens.`;
+}
+function lookAlike(position, letter) {
+  return `Character ${position} looks like "${letter}", but it is a different character. Type ${letter} again.`;
+}
+checkInvalid("#43 Dots in a CIN", "L17110.MH.1973.PLC.019786", [wrongCharacter(".")]);
+checkInvalid("#43 Slashes in a CIN", "L17110/MH/1973/PLC/019786", [wrongCharacter("/")]);
+checkInvalid("#43 Dot in an LLPIN", "AAA.1234", [wrongCharacter(".")]);
+checkInvalid("#43 Slash in an LLPIN", "AAA/1234", [wrongCharacter("/")]);
+checkInvalid("Dots and slashes", "L17110.MH/1973.PLC/019786", [wrongCharacter("."), wrongCharacter("/")]);
+checkInvalid("Dots, and a digit missing", "L17110.MH.1973.PLC.01978",
+  [wrongCharacter("."), "This has 20 characters. A CIN has 21."]);
+checkInvalid("#44 Cyrillic M in a CIN", "L17110\\u041CH1973PLC019786", [lookAlike(7, "M")]);
+checkInvalid("#44 Small Cyrillic a in an LLPIN", "a\\u0430a-1234", [lookAlike(2, "A")]);
+checkInvalid("#44 Greek H in a CIN", "L17110M\\u03971973PLC019786", [lookAlike(8, "H")]);
+checkInvalid("Wide digit 1", "L\\uFF117110MH1973PLC019786", [lookAlike(2, "1")]);
+for (const text of ["and/or", "3.14", "example.com/about", "Привет"]) {
+  checkInvalid(`Not close to a number: ${text}`, text, [UNKNOWN]);
+}
+
+check("Blank line is skipped",'''),
+])
+E
+rm -rf $S/old/*; cp tests.html validator.test.js $S/old/; git show HEAD:validator.js > $S/old/validator.js
+(bash $S/unit.sh $PWD > $S/new.txt) & (bash $S/unit.sh $S/old > $S/oldr.txt) & wait
+echo NEW; cut -c1-420 $S/new.txt; echo OLD RULES; head -1 $S/oldr.txt
+```
+
+**description**
+
+```text
+Add the new rules and tests, run against new and old rules
+```
+
+**timeout**
+
+```json
+60000
+```
+
+## Result: Bash · 2026-12-24 07:50:41
+
+```text
+NEW
+168 of 168 tests passed
+FAIL: ${result.name}: ${result.details}`;
+OLD RULES
+150 of 168 tests passed
+```
+
+## Thinking · 2026-12-24 07:50:46
+
+```text
+All 168 tests pass, 18 of them against the old rules, and I'm moving on to the docs and page check. The two statements about M5 conflict, so I won't name it; M5 and the README will say only that the problems were found on the live page, not by Claude Code.
+
+
+```
+
+## Tool call: Bash · 2026-12-24 07:50:58
+
+**command**
+
+```text
+set -e
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('docs/AI_MISTAKES.md',[
+('I found them on the live page. Claude already knew','on the live page, not by Claude Code. Claude Code already knew'),
+('These are tricky inputs 23 and 38 to 41.','These are tricky inputs 23 and 38 to 41. A second fix lists what is wrong with a mistyped number next to other text, and names a dot, slash or look-alike letter (inputs 42 to 44).'),
+])
+edit('README.md',[('next to it. Lokesh found this on the live page.','next to it. This was found on the live page, not by Claude Code.')])
+edit('docs/SPEC.md',[('| 41 | A company name before or after one number | Invalid: says there is other text, and shows it |\n','''| 41 | A company name before or after one number | Invalid: says there is other text, and shows it |
+| 42 | A company name next to a mistyped number | Invalid: shows the other text, and says what is wrong with the number |
+| 43 | Dots or slashes: `L17110.MH.1973.PLC.019786`, `AAA/1234` | Invalid: names the dot or slash. Not removed for them |
+| 44 | A look-alike letter, such as a Cyrillic M | Invalid: says which character, by position. Not corrected for them |
+''')])
+edit('docs/HLD.md',[
+('Show the other text, so the user knows what to remove.','Show the other text, so the user knows what to remove, and list what is wrong with the number itself. If no number is complete, look for a word that is close to one.'),
+("   - `F` and 5 digits:","   - Close to a CIN or LLPIN, but with a character that cannot be in one (a dot, a slash, a look-alike letter): name that character, then list any other problems.\n   - `F` and 5 digits:"),
+('Put only the number on this line. |','Put only the number on this line. |\n| Wrong character | "/" cannot be in a CIN or LLPIN. Use only letters, digits and hyphens. |\n| Look-alike letter | Character 7 looks like "M", but it is a different character. Type M again. |'),
+])
+edit('docs/TASKS.md',[
+('- A name next to a mistyped number (for example, one digit missing) still says only "This is not a CIN or LLPIN."','- A name next to a mistyped number that also has spaces inside it, or an LLPIN with no hyphen, still says only "This is not a CIN or LLPIN."'),
+('all 41 inputs on the live page','all 44 inputs on the live page'),('All 41 match SPEC.md','All 44 match SPEC.md'),('27 and 31-41, plus','27 and 31-44, plus'),
+])
+S="/private/tmp/claude-501/s/701552538137/scratchpad/"
+for f in("t7.py","t7local.py"):
+    s=open(S+f).read()
+    i=s.index("inv(41,"); j=s.index("js(\"list.scrollIntoView()\")")
+    s=s[:i]+'''T="Example Traders Ltd"; WC=lambda ch:'"%s" cannot be in a CIN or LLPIN. Use only letters, digits and hyphens.'%ch
+r=inv(41,"before",T+" "+B,[O(T)]); add(41,"number shown",r["code"]==B,r["code"]); inv(41,"after",B+"\\t"+T,[O(T)])
+inv(41,"html",B+" <b>x</b>",[O("<b>x</b>")]); add(41,"html plain",js("list.querySelectorAll('b').length")==0,"no HTML made")
+inv(41,"long",B+" "+"z"*5000,[O("z"*60+"…")]); add(41,"long fits",wide(),"no sideways scroll")
+inv(42,"digit missing",T+" "+B[:-1],[O(T),"This has 20 characters. A CIN has 21."]); inv(42,"state XX","L17110XX1973PLC019786 "+T,[O(T),XX],["State"]); inv(42,"LLPIN",T+" AAA-123",[O(T),R],[],"LLP")
+inv(43,"dots","L17110.MH.1973.PLC.019786",[WC(".")]); inv(43,"slashes","L17110/MH/1973/PLC/019786",[WC("/")]); inv(43,"LLPIN slash","AAA/1234",[WC("/")],[],"LLP")
+inv(44,"Cyrillic M","L17110\\u041cH1973PLC019786",['Character 7 looks like "M", but it is a different character. Type M again.'])
+'''+s[j:]
+    s=s.replace('run("Example Traders Ltd "+B+"\\n"+B+", AAA-1234, BBB-5678\\n("+B+")")','run(T+" "+B[:-1]+"\\nL17110/MH/1973/PLC/019786\\nL17110\\u041cH1973PLC019786")')
+    open(S+f,"w").write(s)
+E
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+sed -i '' 's/146 of 146/168 of 168/' $S/t8.py
+for w in 375 1280; do for t in t8 t7local; do (perl -e 'alarm 55; exec @ARGV' python3 $S/$t.py $w > $S/$t-$w.txt 2>&1 || true) & done; done; wait
+for w in 375 1280; do grep -E '^==|FAIL|Error|unit|1,000' $S/t8-$w.txt; grep -E '^==|MISMATCH|Error|after loading|^(41|42|43|44) ' $S/t7local-$w.txt | cut -c1-250; done
+```
+
+**description**
+
+```text
+Update docs and test the page at both widths in parallel
+```
+
+**timeout**
+
+```json
+75000
+```
+
+## Result: Bash · 2026-12-24 07:51:04
+
+```text
+PASS 1,000 counts match cards 1000 checked: 500 valid, 0 to review, 500 invalid
+PASS 1,000 filter 4 ms
+PASS unit tests 168 of 168 tests passed
+== 375px failures: 0
+requests after loading, during all checks: []
+== 375px: 44 inputs, 78 checks, mismatches: []; wrong expectation caught: True
+PASS 1,000 counts match cards 1000 checked: 500 valid, 0 to review, 500 invalid
+PASS 1,000 filter 4 ms
+PASS unit tests 168 of 168 tests passed
+== 1280px failures: 0
+41 before         match  Invalid | Company | Listed, Maharashtra, 1973, Public limited | There is other text next to the number: "Example Traders Ltd". Put only the number on this line.
+41 number shown   match  L17110MH1973PLC019786
+41 after          match  Invalid | Company | Listed, Maharashtra, 1973, Public limited | There is other text next to the number: "Example Traders Ltd". Put only the number on this line.
+41 html           match  Invalid | Company | Listed, Maharashtra, 1973, Public limited | There is other text next to the number: "<b>x</b>". Put only the number on this line.
+41 html plain     match  no HTML made
+41 long           match  Invalid | Company | Listed, Maharashtra, 1973, Public limited | There is other text next to the number: "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…". Put only the number on this line.
+41 long fits      match  no sideways scroll
+42 digit missing  match  Invalid | Company | There is other text next to the number: "Example Traders Ltd". Put only the number on this line. This has 20 characters. A CIN has 21.
+42 state XX       match  Invalid | Company | There is other text next to the number: "Example Traders Ltd". Put only the number on this line. XX is not a state code we know. | marked: State
+42 LLPIN          match  Invalid | LLP | There is other text next to the number: "Example Traders Ltd". Put only the number on this line. An LLPIN has 3 letters and 4 digits, like AAA-1234.
+43 dots           match  Invalid | Company | "." cannot be in a CIN or LLPIN. Use only letters, digits and hyphens.
+43 slashes        match  Invalid | Company | "/" cannot be in a CIN or LLPIN. Use only letters, digits and hyphens.
+43 LLPIN slash    match  Invalid | LLP | "/" cannot be in a CIN or LLPIN. Use only letters, digits and hyphens.
+44 Cyrillic M     match  Invalid | Company | Character 7 looks like "M", but it is a different character. Type M again.
+requests after loading, during all checks: []
+== 1280px: 44 inputs, 78 checks, mismatches: []; wrong expectation caught: True
+```
+
+## Tool call: Read · 2026-12-24 07:51:06
+
+**file_path**
+
+```text
+/private/tmp/claude-501/s/701552538137/scratchpad/t11-375.png
+```
+
+## Result: Read · 2026-12-24 07:51:06
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-16.png)
+
+## Tool call: Bash · 2026-12-24 07:51:06
+
+**command**
+
+```text
+sed -n 55,125p validator.js; git diff docs/AI_MISTAKES.md README.md | grep '^[+-]'
+```
+
+**description**
+
+```text
+Review the main rule and the credit wording
+```
+
+## Result: Bash · 2026-12-24 07:51:06
+
+```text
+// "today" is passed in so that tests can fix the date.
+function checkLine(input, today) {
+  const text = cleanText(input);
+  if (text === "") return null;
+
+  const found = findNumbers(text);
+  if (found.length > 1) {
+    return unknownResult(input, text, "There is more than one number here. Put each one on its own line.");
+  }
+  if (found.length === 1) {
+    const otherText = text.split(found[0]).map(trimSeparators).filter((side) => side !== "").join(" … ");
+    if (otherText !== "") return otherTextResult(input, found[0], otherText, today);
+  }
+
+  const number = text.replace(/\s/g, "").toUpperCase();
+  const withoutHyphen = number.replace(/-/g, "");
+
+  const wrongCharacters = characterProblems(number);
+  if (wrongCharacters.length > 0 && isCloseToNumber(number)) {
+    const plain = plainText(number);
+    return makeResult(input, number, isCloseToCin(plain) ? "company" : "llp", {
+      problems: [...wrongCharacters, ...checkLine(plain, today).problems],
+    });
+  }
+
+  if (/^F\d{5}$/.test(number)) {
+    return unknownResult(input, number, "This looks like a foreign company number (FCRN), not a CIN.");
+  }
+  if (/^[A-Z]{3}-?\d{4}$/.test(number)) {
+    return validLlpin(input, number);
+  }
+  if (/^[A-Z]{2}[A-Z0-9]{3,7}$/.test(withoutHyphen) && /\d/.test(withoutHyphen)) {
+    return makeResult(input, number, "llp", {
+      facts: llpFacts(),
+      problems: ["An LLPIN has 3 letters and 4 digits, like AAA-1234."],
+    });
+  }
+  if (/^[A-Z0-9]{18,24}$/.test(withoutHyphen) && /\d/.test(withoutHyphen)) {
+    return checkCin(input, withoutHyphen, today);
+  }
+  return unknownResult(input, number, "This is not a CIN or LLPIN.");
+}
+
+// Removes what copying from Word, Excel, PDFs and web pages adds.
+function cleanText(input) {
+  const text = input
+    .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, "") // invisible characters
+    .replace(/[\u2010-\u2015\u2212]/g, "-"); // long dashes
+  // Trim after each step: quotes and brackets can be outside the label or inside it.
+  const withoutListNumber = trimSeparators(removeListNumber(trimSeparators(text)));
+  return trimSeparators(removeLabel(withoutListNumber));
+}
+
+// Removes a list number like "1.", "1)" or "[1]".
+function removeListNumber(text) {
+  return text.replace(/^\d{1,4}[.)\]]\s*/, "");
+}
+
+// Removes a label like "CIN", "CIN No:" or "LLPIN".
+// Letters must follow the label, because "CIN 1234" could itself be an LLPIN.
+function removeLabel(text) {
+  return text.replace(/^(CIN|LLPIN)(\s*(NO|NUMBER))?[\s:.(\[-]+(?=.*[A-Z])/i, "");
+}
+
+// Removes spaces, punctuation, quotes, brackets, hyphens and bullets from both ends.
+// \uF0B7 is the bullet that Word uses.
+function trimSeparators(text) {
+  return text
+    .replace(/^[\s,;.:"'“”‘’()[\]{}*•◦‣▪●○·\uF0B7-]+/, "")
+    .replace(/[\s,;.:"'“”‘’()[\]{}*•◦‣▪●○·\uF0B7-]+$/, "");
+}
+--- a/README.md
++++ b/README.md
+-- It gave an unhelpful message when a correct number had brackets, a bullet or a company name next to it. Lokesh found this on the live page.
++- It gave an unhelpful message when a correct number had brackets, a bullet or a company name next to it. This was found on the live page, not by Claude Code.
+--- a/docs/AI_MISTAKES.md
++++ b/docs/AI_MISTAKES.md
+-- **How it was caught, and by whom:** I found them on the live page. Claude already knew about two of them: in T5 it listed the company name and the three numbers in TASKS.md under "Worth fixing later", then did not fix them or raise them again. It had not noticed brackets or bullets.
++- **How it was caught, and by whom:** on the live page, not by Claude Code. Claude Code already knew about two of them: in T5 it listed the company name and the three numbers in TASKS.md under "Worth fixing later", then did not fix them or raise them again. It had not noticed brackets or bullets.
+-- **The fix:** brackets and bullets are ignored. Other text next to one number is shown in the message. The message for several numbers now says "more than one number". These are tricky inputs 23 and 38 to 41.
++- **The fix:** brackets and bullets are ignored. Other text next to one number is shown in the message. The message for several numbers now says "more than one number". These are tricky inputs 23 and 38 to 41. A second fix lists what is wrong with a mistyped number next to other text, and names a dot, slash or look-alike letter (inputs 42 to 44).
 ```

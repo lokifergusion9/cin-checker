@@ -132,9 +132,9 @@ for (const text of ["hello", "12345", "😀", "<b>x</b>", "this is a long senten
 
 // --- Other text next to one number: say so, and show that text ---
 
-function checkOtherText(name, input, otherText) {
-  checkInvalid(name, input,
-    [`There is other text next to the number: "${otherText}". Put only the number on this line.`]);
+function checkOtherText(name, input, otherText, numberProblems = [], wrongParts = []) {
+  const problem = `There is other text next to the number: "${otherText}". Put only the number on this line.`;
+  checkInvalid(name, input, [problem, ...numberProblems], wrongParts);
 }
 checkOtherText("#41 Company name before", `Example Traders Ltd ${BRIEF}`, "Example Traders Ltd");
 checkOtherText("#41 Company name after a tab", `${BRIEF}\tExample Traders Ltd`, "Example Traders Ltd");
@@ -145,6 +145,45 @@ checkOtherText("Name, CIN with spaces inside", "Example Ltd L17110 MH 1973 PLC 0
 checkOtherText("Name, CIN in small letters", `Example Ltd ${BRIEF.toLowerCase()}`, "Example Ltd");
 checkOtherText("Long text is cut at 60 characters", `${BRIEF} ${"z".repeat(5000)}`, `${"z".repeat(60)}…`);
 checkInvalid("Name but no complete number", "Example Traders Ltd", [UNKNOWN]);
+
+check("The number is shown without the other text",
+  checkLine(`Example Ltd ${BRIEF}`, TODAY).number, BRIEF);
+
+// --- Other text next to a mistyped number: both problems are listed ---
+
+checkOtherText("#42 Name, one digit missing", "Example Ltd L17110MH1973PLC01978", "Example Ltd",
+  ["This has 20 characters. A CIN has 21."]);
+checkOtherText("#42 Name, letter O", "L1711OMH1973PLC019786 Example Ltd", "Example Ltd",
+  ["The industry code must be 5 digits, but it has the letter O. Did you mean zero?"], ["Industry"]);
+checkOtherText("#42 Name, unknown state", "Example Ltd L17110XX1973PLC019786", "Example Ltd",
+  ["XX is not a state code we know."], ["State"]);
+checkOtherText("#42 Name, short LLPIN", "Example LLP AAA-123", "Example LLP", [LLPIN_RULE]);
+checkOtherText("Name, slash in an LLPIN", "Example LLP AAA/1234", "Example LLP", [wrongCharacter("/")]);
+checkInvalid("Two mistyped numbers", "L17110MH1973PLC01978, AAA-123", [MORE_THAN_ONE]);
+checkInvalid("Hyphens, two digits missing", "L17110-MH-1973-PLC-0197", ["This has 19 characters. A CIN has 21."]);
+
+// --- Characters that cannot be in a number: say which one ---
+
+function wrongCharacter(character) {
+  return `"${character}" cannot be in a CIN or LLPIN. Use only letters, digits and hyphens.`;
+}
+function lookAlike(position, letter) {
+  return `Character ${position} looks like "${letter}", but it is a different character. Type ${letter} again.`;
+}
+checkInvalid("#43 Dots in a CIN", "L17110.MH.1973.PLC.019786", [wrongCharacter(".")]);
+checkInvalid("#43 Slashes in a CIN", "L17110/MH/1973/PLC/019786", [wrongCharacter("/")]);
+checkInvalid("#43 Dot in an LLPIN", "AAA.1234", [wrongCharacter(".")]);
+checkInvalid("#43 Slash in an LLPIN", "AAA/1234", [wrongCharacter("/")]);
+checkInvalid("Dots and slashes", "L17110.MH/1973.PLC/019786", [wrongCharacter("."), wrongCharacter("/")]);
+checkInvalid("Dots, and a digit missing", "L17110.MH.1973.PLC.01978",
+  [wrongCharacter("."), "This has 20 characters. A CIN has 21."]);
+checkInvalid("#44 Cyrillic M in a CIN", "L17110\u041CH1973PLC019786", [lookAlike(7, "M")]);
+checkInvalid("#44 Small Cyrillic a in an LLPIN", "a\u0430a-1234", [lookAlike(2, "A")]);
+checkInvalid("#44 Greek H in a CIN", "L17110M\u03971973PLC019786", [lookAlike(8, "H")]);
+checkInvalid("Wide digit 1", "L\uFF117110MH1973PLC019786", [lookAlike(2, "1")]);
+for (const text of ["and/or", "3.14", "example.com/about", "Привет"]) {
+  checkInvalid(`Not close to a number: ${text}`, text, [UNKNOWN]);
+}
 
 check("Blank line is skipped", [checkLine("", TODAY), checkLine("  \t", TODAY)], [null, null]);
 

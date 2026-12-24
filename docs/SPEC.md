@@ -115,6 +115,9 @@ Not planned: checking that a company exists. That needs MCA data.
 | 39 | Brackets around a number: `(…)`, `[…]`, `{…}`, `CIN (…)` | Valid; ignored |
 | 40 | A bullet before a number: `•`, `*`, `-` | Valid; ignored |
 | 41 | A company name before or after one number | Invalid: says there is other text, and shows it |
+| 42 | A company name next to a mistyped number | Invalid: shows the other text, and says what is wrong with the number |
+| 43 | Dots or slashes: `L17110.MH.1973.PLC.019786`, `AAA/1234` | Invalid: names the dot or slash. Not removed for them |
+| 44 | A look-alike letter, such as a Cyrillic M | Invalid: says which character, by position. Not corrected for them |
 
 ## Decisions on 24 December 2026
 
