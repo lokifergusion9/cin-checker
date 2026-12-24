@@ -33,7 +33,7 @@ Users: CAs, lawyers and business owners. Rows marked "ours" are not in the brief
 | --- | --- | --- |
 | R13 | Live page that opens for anyone without signing in | Open in a private window and on a phone |
 | R14 | **Public** GitHub repository with all code pushed (private today) | Open while signed out; compare with the local commit |
-| R15 | **Every** AI chat, **unedited**, in the repo with a link to the folder | Compare `ai-chats/` with the list of sessions, including the separate Claude planning chat; see decision 1 |
+| R15 | **Every** AI chat, **unedited**, in the repo with a link to the folder | Compare `ai-chats/` with the list of sessions, including the separate planning session; see decision 1 |
 | R16 | Video, 10 minutes or less, with screen, face and voice | Watch it once; check the length |
 | R17 | Video shows the page working, one design decision, a code walk-through, and one AI mistake and how it was caught | Tick off all four while watching |
 | R18 | Everything sent from the "Send your work" tab before the deadline | Confirmation on the site |
@@ -104,11 +104,12 @@ Not planned: checking that a company exists. That needs MCA data.
 | 28 | A 5,000-character line | Invalid; text shortened on screen, layout intact |
 | 29 | 1,000 lines | All checked; page stays usable |
 | 30 | Nothing, or only spaces | Friendly empty state, not an error |
+| 31 | Pasted from Excel: commas, semicolons, tabs or quotes around a number | Valid; ignored |
 
 ## Decisions on 24 December 2026
 
 1. **Unedited chats.** Labels stay for private details only, and the README explains this. Lokesh will ask FileSure by email.
 2. **Unknown state or type codes** are Invalid, worded "not a code we know".
-3. **Other chats.** A separate Claude chat was used for planning and prompts. It must be shared too (R15).
+3. **Other chats.** A separate Claude Code session was used for planning and prompts. Lokesh adds a copy at T13, with unrelated personal content labelled as removed (R15).
 
 **Still open:** the PDF stops at "Do you understand what you built?". Is there anything below it on the page?
