@@ -63,7 +63,7 @@ A wrong part has the fact `null`, and the page marks that part "Wrong". For an L
 ## Design
 
 - **Layout:** one column, 880px at most. Heading, one-line explanation, paste box, "Check numbers" and "Try an example". Results go below, one card per line.
-- **Card:** a badge (icon and word: "Valid format", "Valid, see note" or "Invalid"), Company or LLP, and the line number. Then any problems or notes, then the CIN in six labelled parts with the meaning under each. The industry code and registration number have no meaning line, because the number does not say more. A CIN of the wrong length is not split.
+- **Card:** a badge (icon and word: "Valid format", "Valid, see note" or "Invalid"), Company or LLP, and the line number. Then any problems or notes, then the CIN in six labelled parts with the meaning under each. The industry code and registration number have no meaning line, because the number does not say more. A CIN of the wrong length is not split. Cards without parts (LLPIN, wrong length, not recognised) show the number first, then the message.
 - **After a check:** the page moves to the results, and so does keyboard focus.
 - **Checking:** runs on the button and straight after a paste, not on every key, so nobody sees errors while typing.
 - **Type:** system font; the number in a monospace font so 0 and O look different. Body 16px.

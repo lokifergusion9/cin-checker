@@ -77,15 +77,14 @@ function partList(row) {
 function card(row) {
   const item = element("li", "", `card ${row.status}`);
   item.append(cardTop(row));
+  // An LLPIN, a CIN of the wrong length and a line we do not recognise have no parts,
+  // so the number comes first. A line we do not recognise is shown as it was pasted.
+  if (row.parts.length === 0) {
+    item.append(element("p", row.kind === "unknown" ? row.input.trim() : row.number, "code"));
+  }
   for (const text of row.problems) item.append(element("p", text, "problem"));
   for (const text of row.notes) item.append(element("p", text));
-  if (row.parts.length > 0) {
-    item.append(partList(row));
-    return item;
-  }
-  // No parts: an LLPIN, a CIN of the wrong length, or a line we do not recognise.
-  // A line we do not recognise is shown as it was pasted.
-  item.append(element("p", row.kind === "unknown" ? row.input.trim() : row.number, "code"));
+  if (row.parts.length > 0) item.append(partList(row));
   if (row.kind === "llp" && row.status !== "invalid") item.append(element("p", LLP_FACTS, "small"));
   return item;
 }
