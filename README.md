@@ -2,9 +2,9 @@
 
 Paste a list of Indian company numbers (CIN) or LLP numbers (LLPIN), one per line, and see what each one means: valid or not and why, company or LLP, listed or unlisted, state, year and company type.
 
-> Work in progress: the page works locally. Design is next, and it is not live yet.
+> Work in progress: the page is live. Design is next.
 
-**Live page:** _link to add_
+**Live page:** https://lokifergusion9.github.io/cin-checker/
 
 _Screenshots to add: laptop and phone_
 
@@ -27,7 +27,7 @@ Built with Claude Code. A separate Claude Code session helped plan the approach 
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - What the AI got wrong: [docs/AI_MISTAKES.md](docs/AI_MISTAKES.md)
 
-**About the saved chats:** a script copies each Claude Code session into the repository. Private details (email addresses, passwords, keys, account IDs, the computer's user name and a short list of private words) are replaced with labels such as `[email removed]`. The script finds them by pattern, so it sometimes labels harmless text too. Context that Claude Code adds by itself, such as system instructions, is left out. Nothing else is changed.
+**About the saved chats:** a script copies each Claude Code session into the repository. Private details (email addresses, passwords, keys, account IDs, the computer's user name and a short list of private words) are replaced with labels such as `[email removed]`. The script finds them by pattern, so it sometimes labels harmless text too. Context that Claude Code adds by itself, such as system instructions, is left out. Nothing else is changed. The assignment PDF is not published, so the link to it in the saved chat does not open.
 
 The planning session is added by hand. Personal content in it that has nothing to do with this project is labelled as removed.
 
