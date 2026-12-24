@@ -105,6 +105,12 @@ Not planned: checking that a company exists. That needs MCA data.
 | 29 | 1,000 lines | All checked; page stays usable |
 | 30 | Nothing, or only spaces | Friendly empty state, not an error |
 | 31 | Pasted from Excel: commas, semicolons, tabs or quotes around a number | Valid; ignored |
+| 32 | `CIN L17110MH1973PLC019786` | Valid; label ignored without a colon |
+| 33 | `CIN No: L17110MH1973PLC019786` | Valid; label ignored |
+| 34 | `L17110MH1973PLC019786.` | Valid; full stop ignored |
+| 35 | `1. L17110MH1973PLC019786` | Valid; list number ignored |
+| 36 | `LLPIN AAA-1234` | Valid; label ignored |
+| 37 | `L17110-MH-1973-PLC-019786` | Valid; hyphens ignored like spaces |
 
 ## Decisions on 24 December 2026
 

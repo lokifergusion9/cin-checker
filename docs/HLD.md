@@ -15,13 +15,13 @@
 
 ## Validation order
 
-1. **Clean:** drop invisible characters, then commas, semicolons, tabs and quotes around the number (people paste from Excel), and a leading `CIN:` or `LLPIN:`. Turn long dashes into hyphens and use capitals. Skip the line if nothing is left.
+1. **Clean:** drop invisible characters, then commas, semicolons, full stops, tabs and quotes around the number (people paste from Excel), a list number like `1.`, and a leading label like `CIN`, `CIN No:` or `LLPIN`. Turn long dashes into hyphens and use capitals. Skip the line if nothing is left.
 2. **Two complete numbers on one line?** Stop: Invalid.
 3. **Remove spaces**, then **decide the kind:**
    - `F` and 5 digits: foreign company number. Stop: Invalid.
    - 3 letters, optional hyphen, 4 digits: valid LLPIN.
    - 5 to 9 characters (hyphen not counted), starting with 2 letters and containing a digit: a mistyped LLPIN.
-   - 18 to 24 letters and digits, with at least one digit: treat as a CIN.
+   - 18 to 24 letters and digits (hyphens ignored), with at least one digit: treat as a CIN.
    - Anything else: not a CIN or LLPIN. Stop: Invalid.
 4. **CIN length:** if not 21, stop. We cannot tell which character is missing, so we do not split it or point at a part.
 5. **CIN parts:** check all six and collect every problem.

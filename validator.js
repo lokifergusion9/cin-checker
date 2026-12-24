@@ -65,8 +65,8 @@ function checkLine(input, today) {
       problems: ["An LLPIN has 3 letters and 4 digits, like AAA-1234."],
     });
   }
-  if (/^[A-Z0-9]{18,24}$/.test(number) && /\d/.test(number)) {
-    return checkCin(input, number, today);
+  if (/^[A-Z0-9]{18,24}$/.test(withoutHyphen) && /\d/.test(withoutHyphen)) {
+    return checkCin(input, withoutHyphen, today);
   }
   return unknownResult(input, number, "This is not a CIN or LLPIN.");
 }
@@ -78,12 +78,20 @@ function cleanText(input) {
     .replace(/[\u2010-\u2015\u2212]/g, "-") // long dashes
     .toUpperCase();
   // Trim twice: the quotes can be outside the label or inside it.
-  return trimSeparators(trimSeparators(text).replace(/^(CIN|LLPIN)\s*:/, ""));
+  return trimSeparators(removeLabel(trimSeparators(text)));
 }
 
-// Removes spaces, tabs, commas, semicolons and quotes from both ends.
+// Removes a list number like "1." or "1)" and a label like "CIN", "CIN No:" or "LLPIN".
+// Letters must follow the label, because "CIN 1234" could itself be an LLPIN.
+function removeLabel(text) {
+  return text
+    .replace(/^\d{1,4}[.)]\s*/, "")
+    .replace(/^(CIN|LLPIN)(\s*(NO|NUMBER))?[\s:.-]+(?=.*[A-Z])/, "");
+}
+
+// Removes spaces, tabs, commas, semicolons, full stops and quotes from both ends.
 function trimSeparators(text) {
-  return text.replace(/^[\s,;"'“”‘’]+/, "").replace(/[\s,;"'“”‘’]+$/, "");
+  return text.replace(/^[\s,;."'“”‘’]+/, "").replace(/[\s,;."'“”‘’]+$/, "");
 }
 
 // Counts complete numbers in a line, whether or not their codes are right.
