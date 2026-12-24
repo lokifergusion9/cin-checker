@@ -2,11 +2,13 @@
 
 Paste a list of Indian company numbers (CIN) or LLP numbers (LLPIN), one per line, and see what each one means: valid or not and why, company or LLP, listed or unlisted, state, year and company type.
 
-> Work in progress: the page is live. Next: a first-time visitor tries it, then the README and video.
-
 **Live page:** https://lokifergusion9.github.io/cin-checker/
 
-_Screenshots to add: laptop and phone_
+| Laptop | Phone |
+| --- | --- |
+| <img src="docs/screenshots/laptop.png" width="560" alt="The page on a laptop: five example numbers in the box, the counts, and a card for each number. The unknown state code XX is marked Wrong."> | <img src="docs/screenshots/phone.png" width="240" alt="The results on a phone: each company number is split into six labelled parts, in two rows of three."> |
+
+Both show the "Try an example" numbers.
 
 ## What it cannot tell you
 
@@ -24,8 +26,17 @@ There is no official published list of CIN codes that we could find. Our sources
 Built with Claude Code. A separate Claude Code session helped plan the approach and prompts, reviewed the code (it found mistake M2) and wrote the page (task T3).
 
 - Chats: [ai-chats/](ai-chats/). _Copy of the planning session to add_
-- Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
-- What the AI got wrong: [docs/AI_MISTAKES.md](docs/AI_MISTAKES.md)
+
+**Three decisions** (all seven, and who suggested what: [docs/DECISIONS.md](docs/DECISIONS.md))
+- **Mark only the wrong part.** A CIN is split into six labelled parts, and only the wrong one is red. If the length is wrong, it is not split, because we cannot tell which character is missing.
+- **"Valid, see note" instead of "Check this".** The AI suggested "Check this". Lokesh chose the other wording, because the number is still valid.
+- **No CSV export.** It was not needed to judge the page. A one-line privacy note was added instead, after checking that it is true.
+
+**What the AI got wrong** (details and fixes: [docs/AI_MISTAKES.md](docs/AI_MISTAKES.md))
+- It copied a private email address into a saved chat. The script's own warning caught it before anything was published.
+- It rejected correct numbers with ordinary text around them, such as `CIN No:` or a full stop. A second Claude chat caught it.
+- It stopped showing the full number on company cards when it split them into parts. Lokesh had it put back on every card.
+- It pushed a saved chat that broke the site's deployment. Comparing the live files with the local ones caught it.
 
 **About the saved chats:** a script copies each Claude Code session into the repository. Private details (email addresses, passwords, keys, account IDs, the computer's user name and a short list of private words) are replaced with labels such as `[email removed]`. The script finds them by pattern, so it sometimes labels harmless text too. Context that Claude Code adds by itself, such as system instructions, is left out. Nothing else is changed. The assignment PDF is not published, so the link to it in the saved chat does not open.
 

@@ -11,6 +11,20 @@ Real mistakes only, newest first. Copy the template for each one.
 - Where to see it (chat file or commit):
 -->
 
+## M4: company cards lost their full number (24 December 2026)
+- **What the AI did:** in T5, Claude split each CIN into six parts and stopped showing the whole number on those cards. Before T5, every card had it.
+- **How it was caught, and by whom:** not by Claude, although it looked at screenshots of these cards in T5, T6 and T8. I told it about the problem before T8 was pushed.
+- **What was wrong:** you could not tell at a glance which number a card was for, or copy it.
+- **The fix:** every card now starts with its number (decision D6). Claude then checked 1,051 cards at each screen width.
+- **Where to see it:** `card` in `app.js`; it went missing in commit `731c2d1` and came back in `0231cf9`.
+
+## M3: a saved chat stopped the site from updating (24 December 2026)
+- **What the AI did:** Claude pushed T6 together with the saved chat, which contained its own test script. It did not consider that GitHub Pages also processes the chat files.
+- **How it was caught, and by whom:** by Claude, right after the push. It compared the live files with the local ones, saw that two were still old, and read the build log.
+- **What was wrong:** GitHub Pages runs Markdown files through a tool called Jekyll, which read `{{` in the chat as template code and stopped. The old page stayed up, without the T6 changes.
+- **The fix:** an empty `.nojekyll` file turns Jekyll off. The site is plain HTML and does not need it.
+- **Where to see it:** the failed push is commit `6a99795`; the fix is `79d6bde`.
+
 ## M2: correct numbers were rejected because of the text around them (24 December 2026)
 - **What the AI did:** Claude finished T1 and reported that all its test inputs matched the spec. The only label it had tried was `CIN:` or `LLPIN:` with a colon.
 - **How it was caught, and by whom:** not by me alone. A second Claude chat, which I use to plan and review this project, ran `validator.js` on extra inputs and found these five. I passed them to Claude in VS Code as lines to run before T2: `CIN L17110MH1973PLC019786`, `CIN No: L17110MH1973PLC019786`, `L17110MH1973PLC019786.`, `1. L17110MH1973PLC019786` and `LLPIN AAA-1234`.

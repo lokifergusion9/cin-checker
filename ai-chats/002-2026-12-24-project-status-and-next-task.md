@@ -3,7 +3,7 @@
 
 - Session: `60b40bfe-868c-424b-8c56-f286725920c2`
 - Started: 2026-12-24 07:00 +0530
-- Prompts: 7
+- Prompts: 8
 
 ## Prompt · 2026-12-24 07:00:50
 
@@ -3844,4 +3844,527 @@ Commit, scan, push, then check the live page at both widths
 
 ```json
 120000
+```
+
+## Result: Bash · 2026-12-24 07:28:10
+
+```text
+Saved 1 changed file(s) in ai-chats/
+  002-2026-12-24-project-status-and-next-task.md
+ai-chats/README.md (0, [], set(), 0)
+ai-chats/002-2026-12-24-project-status-and-next-task.md (0, [], set(), 0)
+ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md (0, [], set(), 0)
+docs/TASKS.md (0, [], set(), 0)
+docs/AI_MISTAKES.md (0, [], set(), 0)
+docs/RESEARCH.md (0, [], set(), 0)
+docs/SPEC.md (0, [], set(), 0)
+docs/DECISIONS.md (0, [], set(), 0)
+docs/HLD.md (0, [], set(), 0)
+README.md (0, [], set(), 0)
+app.js (0, [], set(), 0)
+index.html (0, [], set(), 0)
+0231cf9 T9: full number on every card, and a privacy note [trailers:]
+7e0af53 T8: example button, counts and an invalid-only filter [trailers:]
+deploy: completed success
+app.js live = local
+validator.js live = local
+index.html live = local
+style.css live = local
+requests while loading: ['?t7=1662', 'style.css', 'validator.js', 'app.js', 'favicon.ico']
+requests after loading, during all checks: []
+1051 cards all show their number
+== 1280px: 37 inputs, 56 checks, mismatches: []; wrong expectation caught: True
+requests while loading: ['?t7=1661', 'style.css', 'validator.js', 'app.js', 'favicon.ico']
+requests after loading, during all checks: []
+1051 cards all show their number
+== 375px: 37 inputs, 56 checks, mismatches: []; wrong expectation caught: True
+## main...origin/main
+```
+
+## Reply · 2026-12-24 07:28:15
+
+T8 and T9 are pushed and live at **https://lokifergusion9.github.io/cin-checker/**. All 37 inputs match SPEC.md on the live page at 375px and 1280px, and all 114 tests passed locally before the push.
+
+**Full number on every card**
+- Every card now shows its whole number first, in one piece. Double-clicking a CIN selects all of it, ready to copy.
+- I checked 1,051 cards at each width, and every one showed its number.
+- A valid company card on a phone is now about 181px tall, up from 152px.
+- Text over 60 characters is still cut with "…", so those lines can't be copied in full from the card.
+
+**Privacy note**
+- It says: "The numbers you paste stay in your browser. This page does not send them anywhere."
+- **It's true:** nothing in the code sends or stores text. On the live page, Chrome made no requests after loading while all 37 inputs were checked.
+- GitHub can still see that someone opened the page, as any web host can, but not what they paste.
+
+**Private details:** the check found nothing new in the saved chats. The end of this chat will go in with the next push.
+
+**Docs:** the CSV export is marked as skipped. DECISIONS.md has two new entries: D6 for the full number and D7 for the extras. D6 credits you with the full-number change. If the second Claude chat spotted it, tell me and I'll correct that.
+
+**Commits** (no Co-Authored-By lines): `7e0af53` for T8 and `0231cf9` for T9.
+
+**Next is T10:** the README, with the live link, screenshots, and real decisions and AI mistakes. T7 still needs one new person to try the page.
+
+Shall I start T10?
+
+## Prompt · 2026-12-24 07:28:39
+
+```text
+Do T10 only: finish README with the live link, screenshots, and the real
+decisions and AI mistakes. No placeholders left except the planning session copy.
+Commit (no Co-Authored-By line) and push.
+```
+
+## Tool call: Bash · 2026-12-24 07:28:42
+
+**command**
+
+```text
+cat README.md docs/AI_MISTAKES.md docs/DECISIONS.md; sed -n 1,53p docs/SPEC.md; grep -rniE 'placeholder|TODO|TBD|coming soon|\[add|to be added' README.md docs | cut -c1-200; ls docs ai-chats; wc -l docs/RESEARCH.md; head -30 docs/RESEARCH.md
+```
+
+**description**
+
+```text
+Read the README, logs and requirements
+```
+
+## Tool call: Bash · 2026-12-24 07:28:43
+
+**command**
+
+```text
+F=ai-chats/001*.md; grep -niE 'my mistake|I was wrong|mistake|was my|I missed|incorrect|bug in my|AI_MISTAKES' $F ai-chats/002*.md | cut -c1-330 | tail -70
+```
+
+**description**
+
+```text
+Find real AI mistakes recorded in the chats
+```
+
+## Result: Bash · 2026-12-24 07:28:43
+
+```text
+# CIN and LLPIN checker
+
+Paste a list of Indian company numbers (CIN) or LLP numbers (LLPIN), one per line, and see what each one means: valid or not and why, company or LLP, listed or unlisted, state, year and company type.
+
+> Work in progress: the page is live. Next: a first-time visitor tries it, then the README and video.
+
+**Live page:** https://lokifergusion9.github.io/cin-checker/
+
+_Screenshots to add: laptop and phone_
+
+## What it cannot tell you
+
+"Valid format" means the number follows the rules. It does not prove that the company exists or is active. An LLPIN does not contain a state or year, so the page says so instead of guessing.
+
+There is no official published list of CIN codes that we could find. Our sources, and the claims we could not confirm, are in [docs/RESEARCH.md](docs/RESEARCH.md).
+
+## Run and test
+
+- **Run:** download the repository and open `index.html` in a browser. Nothing to install.
+- **Test:** open `tests.html`. Each test shows pass or fail.
+
+## How AI was used
+
+Built with Claude Code. A separate Claude Code session helped plan the approach and prompts, reviewed the code (it found mistake M2) and wrote the page (task T3).
+
+- Chats: [ai-chats/](ai-chats/). _Copy of the planning session to add_
+- Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
+- What the AI got wrong: [docs/AI_MISTAKES.md](docs/AI_MISTAKES.md)
+
+**About the saved chats:** a script copies each Claude Code session into the repository. Private details (email addresses, passwords, keys, account IDs, the computer's user name and a short list of private words) are replaced with labels such as `[email removed]`. The script finds them by pattern, so it sometimes labels harmless text too. Context that Claude Code adds by itself, such as system instructions, is left out. Nothing else is changed. The assignment PDF is not published, so the link to it in the saved chat does not open.
+
+The planning session is added by hand. Personal content in it that has nothing to do with this project is labelled as removed.
+
+## Planning documents
+
+[Spec](docs/SPEC.md) · [Research](docs/RESEARCH.md) · [Design](docs/HLD.md) · [Tasks](docs/TASKS.md)
+# What the AI got wrong
+
+Real mistakes only, newest first. Copy the template for each one.
+
+<!--
+## M1: short title (date)
+- What the AI did:
+- How it was caught, and by whom:
+- What was wrong:
+- The fix:
+- Where to see it (chat file or commit):
+-->
+
+## M2: correct numbers were rejected because of the text around them (24 December 2026)
+- **What the AI did:** Claude finished T1 and reported that all its test inputs matched the spec. The only label it had tried was `CIN:` or `LLPIN:` with a colon.
+- **How it was caught, and by whom:** not by me alone. A second Claude chat, which I use to plan and review this project, ran `validator.js` on extra inputs and found these five. I passed them to Claude in VS Code as lines to run before T2: `CIN L17110MH1973PLC019786`, `CIN No: L17110MH1973PLC019786`, `L17110MH1973PLC019786.`, `1. L17110MH1973PLC019786` and `LLPIN AAA-1234`.
+- **What was wrong:** all five came back Invalid, though each contains one correct number. The first one said "This has 24 characters", because the label was counted as part of the CIN.
+- **The fix:** the cleaning step now also ignores labels without a colon, "No", list numbers and full stops. The five lines are tricky inputs 32 to 36.
+- **Where to see it:** `removeLabel` in `validator.js`; the code before the fix is in commit `e659853`.
+
+## M1: my Gmail address was copied into the saved chat (24 December 2026)
+- **What the AI did:** to learn the transcript format, Claude printed raw records from this session. They contained my Gmail address and Claude account IDs. The new script then copied that output, word for word, into `ai-chats/`.
+- **How it was caught, and by whom:** the script's own warning flagged an email address on its first run. Claude told me it was mine and that nothing was committed yet. I told it to fix this before the repo goes public.
+- **What was wrong:** private details were in a file meant for a public repo.
+- **The fix:** the script now replaces private details with labels. Claude then searched the files to be committed for 9 private values and found none.
+- **Where to see it:** `ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md` and commit `7bc0c01`.
+# Decisions
+
+Real decisions only, newest first. Copy the template for each one.
+
+<!--
+## D1: short title (date)
+- Question:
+- Options:
+- Chosen, and by whom:
+- Why:
+-->
+
+## D7: privacy note yes, CSV export no (24 December 2026)
+- **Question:** which of the two "if time" extras should we build?
+- **Who suggested what:** Claude suggested skipping the CSV export and adding only the privacy note.
+- **Chosen by Lokesh:** the same, as long as the note is true. Claude checked: the code has nothing that sends or stores text, and Chrome made no requests after loading while all 37 inputs were checked.
+
+## D6: the full number on every card (24 December 2026)
+- **Question:** company cards split into parts did not show the whole number, so you could not tell which number a card was for, or copy it.
+- **Chosen by Lokesh:** show it on every card. It comes first, as in D5.
+- **Cost:** a valid company card at 375px is about 181px tall, up from 152px (D3).
+
+## D5: number first on cards without parts (24 December 2026)
+- **Question:** on LLP and wrong-length cards, the message came before the number it was about.
+- **Chosen by Lokesh:** show the number first, then the message. Claude did the same for lines that are not recognised, so all cards without parts match.
+
+## D4: take the style from FileSure's careers page (24 December 2026)
+- **Question:** the page looked plain. What should it look like?
+- **Who suggested what:** the second Claude chat spotted that the page looked plain. Lokesh asked for FileSure's style. His filesure.in screenshot did not reach Claude, so Claude used the FileSure careers page shown in the brief.
+- **Chosen:** white header, light grey page, rounded white cards and purple buttons. No logo and no outside fonts. Claude suggested a darker purple (`#7e4794`) so white text is easy to read.
+
+## D3: move to the results, and make cards shorter (24 December 2026)
+- **Question:** most results were below the screen, and phone cards were very tall.
+- **Who suggested what:** the second Claude chat, which reviewed screenshots, spotted both problems. Claude suggested a shorter paste box, moving to the results after a check, and putting meanings under the parts instead of in a separate list. Lokesh approved, as long as listing, state, year and type stay easy to read at 375px.
+- **Result:** a valid company card at 375px went from about 234px to 152px. Claude's first version was still 227px, so it was tightened.
+
+## D2: the badge for a number with a note (24 December 2026)
+- **Question:** what should the badge say when a number is valid but has a note?
+- **Who spotted the problem:** the second Claude chat, which said the three results were not clear at a glance.
+- **Options:** "Valid format, with a note" (before), "Check this" (Claude's suggestion), "Valid, see note" (Lokesh's).
+- **Chosen by Lokesh:** "Valid, see note".
+- **Why:** a number with a note is still valid, and "Check this" hides that. Every badge has an icon and a word, so it does not depend on colour.
+
+## D1: split the CIN and mark only the wrong part (24 December 2026)
+- **Question:** how do we show exactly what is wrong?
+- **Who suggested what:** the second Claude chat spotted that the live page still showed the CIN as one long string. Splitting it into labelled parts with the wrong one highlighted was in Lokesh's first planning message, and he put it first. Claude suggested quiet colours for correct parts, the word "Wrong" on the wrong one, and not splitting a CIN of the wrong length.
+- **Why:** the error stands out at once. With the wrong length we cannot tell which character is missing, so marking a part would be a guess.
+# SPEC: CIN / LLPIN checker
+
+Source: `docs/assignment.pdf` (kept out of git). Deadline: **Saturday 26 December 2026, 11:59 pm IST**. Budget: about 3 hours.
+Users: CAs, lawyers and business owners. Rows marked "ours" are not in the brief.
+
+## Must have
+
+### What the page does
+
+| No. | Requirement | How we verify |
+| --- | --- | --- |
+| R1 | Paste a list of CINs and LLPINs, one per line, and get a result for each | Paste 5 mixed lines, see 5 results in the same order |
+| R2 | Say if each one is valid and, if not, **exactly** what is wrong | Every row of the tricky table passes in the tests |
+| R3 | Say company or LLP | The brief's two examples |
+| R4 | Say listed or unlisted | L and U examples; an LLP says listing does not apply |
+| R5 | Show the state | Test every code in RESEARCH.md |
+| R6 | Show the year of incorporation | 1863, this year and next year |
+| R7 | Show the company type in words | Test all 12 codes in RESEARCH.md |
+| R8 | Never guess: say when a number cannot tell us something (ours) | An LLPIN says state and year are not in the number |
+
+### Design (counts as much as the code)
+
+| No. | Requirement | How we verify |
+| --- | --- | --- |
+| R9 | Clear and pleasant the first time, with no instructions | Someone who has not seen it gets a result without help |
+| R10 | Good layout, typography, spacing and colour; ready for filesure.in | Review next to filesure.in |
+| R11 | Works on a phone as well as a laptop | 375px and 1280px: no sideways page scroll |
+| R12 | Good empty, wrong and very long input states | Nothing pasted; all wrong; 1,000 lines; one 5,000-character line |
+
+### What to send
+
+| No. | Requirement | How we verify |
+| --- | --- | --- |
+| R13 | Live page that opens for anyone without signing in | Open in a private window and on a phone |
+| R14 | **Public** GitHub repository with all code pushed (private today) | Open while signed out; compare with the local commit |
+| R15 | **Every** AI chat, **unedited**, in the repo with a link to the folder | Compare `ai-chats/` with the list of sessions, including the separate planning session; see decision 1 |
+| R16 | Video, 10 minutes or less, with screen, face and voice | Watch it once; check the length |
+| R17 | Video shows the page working, one design decision, a code walk-through, and one AI mistake and how it was caught | Tick off all four while watching |
+| R18 | Everything sent from the "Send your work" tab before the deadline | Confirmation on the site |
+
+Without the AI chats and the video, the project is not reviewed.
+
+### What they judge
+
+| No. | Judging point | How we verify |
+| --- | --- | --- |
+| R19 | Does it work? They will paste tricky numbers | R2 tests, then the same list on the live page |
+| R20 | Is it well designed? | R9 to R12 |
+| R21 | How do you prompt? Clear asks, context, steering the AI when it is wrong | Real entries in DECISIONS.md and AI_MISTAKES.md |
+| R22 | Do you understand it? Explain it simply, and change it live in the next round | Explain each file aloud; make one small change unaided |
+
+## Nice to have (ours, in this order)
+
+docs/TASKS.md:16:| [ ] | **T10 README and logs:** live link, screenshots, real decisions and AI mistakes | `README.md`, `docs/` | R14, R21 | No placeholders left | 10 min |
+ai-chats:
+001-2026-12-24-save-chats-py-transcript-exporter.md
+002-2026-12-24-project-status-and-next-task.md
+files
+README.md
+
+docs:
+AI_MISTAKES.md
+assignment.pdf
+DECISIONS.md
+HLD.md
+RESEARCH.md
+SPEC.md
+TASKS.md
+      92 docs/RESEARCH.md
+# RESEARCH: CIN and LLPIN format
+
+Checked on 24 December 2026. Every link was opened, not only seen in search results.
+
+**No official CIN specification was found.** mca.gov.in refused our requests (error 403), and one guide says MCA has never published one [S1]. So the codes below come from secondary guides. **UNVERIFIED** means one source only, sources that disagree, or our own reasoning.
+
+## CIN: 21 characters, 6 parts [S1] [S2] [S3]
+
+Example from the brief: `L 17110 MH 1973 PLC 019786`
+
+| Position | Part | Allowed |
+| --- | --- | --- |
+| 1 | Listing status | L = listed, U = unlisted |
+| 2-6 | Industry code | 5 digits |
+| 7-8 | State code | 2 letters, table below |
+| 9-12 | Year of incorporation | 4 digits |
+| 13-15 | Company type | 3 letters, table below |
+| 16-21 | Registration number | 6 digits |
+
+- **Industry code:** check only that it is 5 digits. It records the activity declared at the time, sometimes under an older code list. Infosys's 85110 is not in today's list [S4].
+- **State code:** strictly it names the Registrar of Companies (ROC), so some states have several [S2].
+- **Year:** old years are real. `L99999MH1863PLC000002` belongs to Bombay Burmah, incorporated in 1863 [S5]. A future year is impossible. An earliest allowed year is UNVERIFIED; we propose 1850.
+- **No check digit** is described in any source, so a mistyped digit can still look valid.
+
+### Company types [S1] [S2] [S3]
+
+| Code | Meaning | Code | Meaning |
+| --- | --- | --- | --- |
+| PTC | Private limited | SGC | State government company |
+| PLC | Public limited | NPL | Not-for-profit (Section 8) |
+```
+
+## Result: Bash · 2026-12-24 07:28:43
+
+```text
+ugrep: warning: ai-chats/001*.md: No such file or directory
+62:| [ ] | **T10 README and logs:** live link, screenshots, real decisions and AI mistakes | `README.md`, `docs/` | R14, R21 | No placeholders left | 10 min |
+64:| [ ] | **T12 Video:** page, one design decision, code, one AI mistake | none | R16, R17 | Under 10 minutes, all four shown, link opens signed out | 20 min |
+2819:That crash is a bug in my test script, not the page: I used one variable name twice. I'll fix it and run everything again.
+3043:| 14 | Four mistakes | All four listed | Four messages, four parts marked | ✓ |
+3858:docs/AI_MISTAKES.md (0, [], set(), 0)
+3905:**Next is T10:** the README, with the live link, screenshots, and real decisions and AI mistakes. T7 still needs one new person to try the page.
+```
+
+## Thinking · 2026-12-24 07:28:52
+
+```text
+I'm checking the two AI mistakes this session (the saved chat behind the T6 deploy failure and the T5 card design that dropped the full number) against git history and fresh live-page screenshots.
+
+
+```
+
+## Tool call: Bash · 2026-12-24 07:28:56
+
+**command**
+
+```text
+echo "== before T5"; git show 121fd3c:app.js | grep -nE 'row\.number|row\.input' ; echo "== at T5"; git show 731c2d1:app.js | grep -nE 'row\.number|row\.input|parts.length'
+gh run list -R lokifergusion9/cin-checker -L 8 --json headSha,conclusion,displayTitle --jq '.[]|"\(.headSha[0:7]) \(.conclusion) \(.displayTitle)"'
+S=/private/tmp/claude-501/s/701552538137/scratchpad; mkdir -p docs/screenshots
+python3 - <<'E'
+S="/private/tmp/claude-501/s/701552538137/scratchpad/"
+s=open(S+"t7.py").read(); s=s[:s.index("seen=[0]")]
+open(S+"shots.py","w").write(s+r'''
+go("",W)
+js("document.getElementById('example').click()"); js("new Promise(r=>setTimeout(r,300))")
+if W==1280: clip=dict(x=0,y=0,width=1280,height=js("(()=>{const r=list.children[3].getBoundingClientRect();return Math.ceil(r.bottom+scrollY+16)})()"),scale=1); name="laptop"
+else: clip=dict(x=0,y=js("Math.floor(resultsTitle.getBoundingClientRect().top+scrollY-12)"),width=375,height=812,scale=1); name="phone"
+d=c("Page.captureScreenshot",format="png",clip=clip,captureBeyondViewport=True)["data"]
+open(f"{ROOT}/docs/screenshots/{name}.png","wb").write(base64.b64decode(d)); print(name,clip); p.kill()
+''')
+E
+for w in 375 1280; do (perl -e 'alarm 40; exec @ARGV' python3 $S/shots.py $w) & done; wait; ls -l docs/screenshots
+```
+
+**description**
+
+```text
+Verify the two mistakes in history and capture live screenshots
+```
+
+**timeout**
+
+```json
+60000
+```
+
+## Result: Bash · 2026-12-24 07:29:01
+
+```text
+== before T5
+26:  const key = row.number.replace(/-/g, "");
+63:  const shown = row.kind === "unknown" ? row.input.trim() : row.number;
+== at T5
+32:  const key = row.number.replace(/-/g, "");
+82:  if (row.parts.length > 0) {
+88:  item.append(element("p", row.kind === "unknown" ? row.input.trim() : row.number, "code"));
+0231cf9 success pages build and deployment
+758dfde success pages build and deployment
+79d6bde success pages build and deployment
+6a99795 failure pages build and deployment
+b5dc4dd success pages build and deployment
+986fe51 success pages build and deployment
+121fd3c success pages build and deployment
+fbb8d7d success pages build and deployment
+laptop {'x': 0, 'y': 0, 'width': 1280, 'height': 1345, 'scale': 1}
+phone {'x': 0, 'y': 591, 'width': 375, 'height': 812, 'scale': 1}
+total 1000
+-rw-r--r--@ 1 [user removed]  staff  333815 24 Dec 07:29 laptop.png
+-rw-r--r--@ 1 [user removed]  staff  174524 24 Dec 07:29 phone.png
+```
+
+## Reply · 2026-12-24 07:29:02
+
+Both are confirmed: the number was on every card before T5, and only the T6 deploy failed. Now the screenshots.
+
+## Tool call: Read · 2026-12-24 07:29:03
+
+**file_path**
+
+```text
+/Users/[user removed]/Documents/cin-checker/docs/screenshots/laptop.png
+```
+
+## Result: Read · 2026-12-24 07:29:03
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-13.png)
+
+## Tool call: Read · 2026-12-24 07:29:03
+
+**file_path**
+
+```text
+/Users/[user removed]/Documents/cin-checker/docs/screenshots/phone.png
+```
+
+## Result: Read · 2026-12-24 07:29:03
+
+[image/png](files/002-2026-12-24-project-status-and-next-task-14.png)
+
+## Reply · 2026-12-24 07:29:06
+
+Both are clear. Now I'll write the README and the two log entries.
+
+## Tool call: Bash · 2026-12-24 07:29:24
+
+**command**
+
+```text
+set -e
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a)
+        s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('README.md',[
+('''> Work in progress: the page is live. Next: a first-time visitor tries it, then the README and video.
+
+''',''),
+('''_Screenshots to add: laptop and phone_
+''','''| Laptop | Phone |
+| --- | --- |
+| <img src="docs/screenshots/laptop.png" width="560" alt="The page on a laptop: five example numbers in the box, the counts, and a card for each number. The unknown state code XX is marked Wrong."> | <img src="docs/screenshots/phone.png" width="240" alt="The results on a phone: each company number is split into six labelled parts, in two rows of three."> |
+
+Both show the "Try an example" numbers.
+'''),
+('''- Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
+- What the AI got wrong: [docs/AI_MISTAKES.md](docs/AI_MISTAKES.md)
+''','''
+**Three decisions** (all seven, and who suggested what: [docs/DECISIONS.md](docs/DECISIONS.md))
+- **Mark only the wrong part.** A CIN is split into six labelled parts, and only the wrong one is red. If the length is wrong, it is not split, because we cannot tell which character is missing.
+- **"Valid, see note" instead of "Check this".** The AI suggested "Check this". Lokesh chose the other wording, because the number is still valid.
+- **No CSV export.** It was not needed to judge the page. A one-line privacy note was added instead, after checking that it is true.
+
+**What the AI got wrong** (details and fixes: [docs/AI_MISTAKES.md](docs/AI_MISTAKES.md))
+- It copied a private email address into a saved chat. The script's own warning caught it before anything was published.
+- It rejected correct numbers with ordinary text around them, such as `CIN No:` or a full stop. A second Claude chat caught it.
+- It stopped showing the full number on company cards when it split them into parts. Lokesh had it put back on every card.
+- It pushed a saved chat that broke the site's deployment. Comparing the live files with the local ones caught it.
+'''),
+])
+edit('docs/AI_MISTAKES.md',[('## M2: correct','''## M4: company cards lost their full number (24 December 2026)
+- **What the AI did:** in T5, Claude split each CIN into six parts and stopped showing the whole number on those cards. Before T5, every card had it.
+- **How it was caught, and by whom:** not by Claude, although it looked at screenshots of these cards in T5, T6 and T8. I told it about the problem before T8 was pushed.
+- **What was wrong:** you could not tell at a glance which number a card was for, or copy it.
+- **The fix:** every card now starts with its number (decision D6). Claude then checked 1,051 cards at each screen width.
+- **Where to see it:** `card` in `app.js`; it went missing in commit `731c2d1` and came back in `0231cf9`.
+
+## M3: a saved chat stopped the site from updating (24 December 2026)
+- **What the AI did:** Claude pushed T6 together with the saved chat, which contained its own test script. It did not consider that GitHub Pages also processes the chat files.
+- **How it was caught, and by whom:** by Claude, right after the push. It compared the live files with the local ones, saw that two were still old, and read the build log.
+- **What was wrong:** GitHub Pages runs Markdown files through a tool called Jekyll, which read `{{` in the chat as template code and stopped. The old page stayed up, without the T6 changes.
+- **The fix:** an empty `.nojekyll` file turns Jekyll off. The site is plain HTML and does not need it.
+- **Where to see it:** the failed push is commit `6a99795`; the fix is `79d6bde`.
+
+## M2: correct''')])
+edit('docs/TASKS.md',[('| [ ] | **T10','| [x] | **T10'),('Next task: **T10**.','Next task: **T11**. The only README gap is the planning session copy (T13).')])
+import re,os
+s=open('README.md').read()
+for l in re.findall(r'\]\(([^)h][^)]*)\)|src="([^"]+)"',s):
+    p=l[0] or l[1]; assert os.path.exists(p),p
+print('all README links exist'); print('italic placeholders:',re.findall(r'(?<!\w)_[A-Z][^_]+_',s))
+E
+python3 scripts/save_chats.py | sed -n 1,2p
+python3 - <<'E'
+import re,glob
+words=[w.strip().lower() for w in open('.private-words') if w.strip()]
+known={'919136979390','9136979390','971505235779'}
+for f in glob.glob('ai-chats/*.md')+glob.glob('docs/*.md')+['README.md']:
+    t=open(f).read()
+    ph={x for x in re.findall(r'\+\d[\d ]{9,}\d|(?<![\w.-])[6-9]\d{4}[ -]?\d{5}(?![\w-])',t) if re.sub(r'\D','',x) not in known}
+    n=(sum(w in t.lower() for w in words),re.findall(r'[\w.+-]+@[\w-]+\.\w{2,}',t),ph,len(re.findall(r'/Users/[A-Za-z]\w+',t)))
+    assert n==(0,[],set(),0),(f,n)
+print('private details: nothing new')
+E
+git add README.md docs ai-chats; git status --short
+git commit -q -F - <<'M'
+T10: finish the README and log two more AI mistakes
+
+- README.md: laptop and phone screenshots, three decisions and four AI
+  mistakes in short. Only the planning session copy is still to add (T13).
+- AI_MISTAKES.md: M3 (a saved chat stopped the deploy) and M4 (company cards
+  lost their full number).
+- TASKS.md: T10 done. ai-chats saved and checked for private details.
+M
+git push -q origin main; git log -1 --format='%h %s [trailers:%(trailers)]'; h=$(git rev-parse HEAD); R=lokifergusion9/cin-checker
+for f in docs/screenshots/laptop.png docs/screenshots/phone.png README.md; do (curl -s -m 10 "https://raw.githubusercontent.com/$R/$h/$f" | cmp -s - $f && echo "$f public = local" || echo "$f DIFFERENT") & done
+(curl -s -m 10 -o /dev/null -w 'repo page signed out: %{http_code}\n' https://github.com/$R) &
+(for i in $(seq 1 16); do s=$(gh api "repos/$R/actions/runs?head_sha=$h" --jq '.workflow_runs[0]|"\(.status) \(.conclusion)"' || true); case "$s" in completed*) break;; esac; sleep 3; done; echo "deploy: $s") &
+wait; for f in index.html app.js style.css validator.js; do (curl -s -m 8 "https://lokifergusion9.github.io/cin-checker/$f?v=$h" | cmp -s - $f && echo "$f live = local" || echo "$f DIFFERENT") & done; wait; git status -sb
+```
+
+**description**
+
+```text
+Finish README and logs, scan, commit, push and verify
+```
+
+**timeout**
+
+```json
+90000
 ```

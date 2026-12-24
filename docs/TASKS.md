@@ -13,7 +13,7 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
 | [ ] | **T7 Final test:** all 37 inputs on the live page, and one new person tries it | fixes only | R2, R9, R19 | All 37 match SPEC.md | 15 min |
 | [x] | **T8 Extras:** example button, then counts, then invalid-only filter | `index.html`, `app.js`, `style.css` | N2-N4 | Each works at 375px | 20 min |
 | [x] | **T9 If time:** privacy note. CSV export skipped (D7) | `index.html` | N6 | No network requests after loading | 15 min |
-| [ ] | **T10 README and logs:** live link, screenshots, real decisions and AI mistakes | `README.md`, `docs/` | R14, R21 | No placeholders left | 10 min |
+| [x] | **T10 README and logs:** live link, screenshots, real decisions and AI mistakes | `README.md`, `docs/` | R14, R21 | No placeholders left | 10 min |
 | [ ] | **T11 Understand it:** explain each file aloud, make one small change yourself | none | R22 | Done without help | 10 min |
 | [ ] | **T12 Video:** page, one design decision, code, one AI mistake | none | R16, R17 | Under 10 minutes, all four shown, link opens signed out | 20 min |
 | [ ] | **T13 AI chats:** save this chat, add a copy of the separate planning session, link the folder | `ai-chats/`, `README.md` | R15, R21 | Every session is there, checked for private details, and pushed | 5 min |
@@ -23,7 +23,7 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
 
 ## Notes for the next session
 
-Next task: **T10**. **T7** is still open. Work is on `main`. A push updates the live page.
+Next task: **T11**. The only README gap is the planning session copy (T13). **T7** is still open. Work is on `main`. A push updates the live page.
 
 **T7 so far** (24 December 2026)
 - Done: all 37 inputs match SPEC.md on the live page, in Chrome on a Mac at 375px and 1280px. No code changed.
