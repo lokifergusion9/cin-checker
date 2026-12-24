@@ -23,7 +23,11 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
 
 ## Notes for the next session
 
-Next task: **T7**. Work is on `main`. A push updates the live page.
+Next task: finish **T7**. Work is on `main`. A push updates the live page.
+
+**T7 so far** (24 December 2026)
+- Done: all 37 inputs match SPEC.md on the live page, in Chrome on a Mac at 375px and 1280px. No code changed.
+- Not done: one new person tries the page, and Lokesh opens it on a real phone. Tick T7 after the new person has tried it.
 
 **T6 results** (Chrome on a Mac, 375px and 1280px)
 - 1,000 lines: about 65 ms from click to drawn, and about 205 ms with the processor slowed 4 times to imitate a phone. Clearing them takes about 6 ms, or 22 ms slowed.

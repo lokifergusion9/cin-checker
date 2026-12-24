@@ -3,7 +3,7 @@
 
 - Session: `60b40bfe-868c-424b-8c56-f286725920c2`
 - Started: 2026-12-24 07:00 +0530
-- Prompts: 3
+- Prompts: 4
 
 ## Prompt · 2026-12-24 07:00:50
 
@@ -2051,4 +2051,909 @@ origin/main:ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md:3
 898:            return m.group()[:start] + "[%s removed]" % kind + m.group()[end:]
 901:        text = re.sub(re.escape(word), "[%s removed]" % words[word], text, flags=re.I)
 1406:S=os.path.dirname(os.path.abspath(__file__)); ROOT="/Users/[user removed]/Documents/cin-checker"
+```
+
+## Reply · 2026-12-24 07:03:28
+
+It's not a new problem. It's a law firm's public contact number, copied from their website, which you were shown before and which is already on GitHub. The new chat text is clean, so I'll finish up.
+
+## Tool call: Bash · 2026-12-24 07:03:33
+
+**command**
+
+```text
+set -e
+python3 - <<'E'
+import re
+p='docs/TASKS.md'; s=open(p).read()
+s=s.replace('| [ ] | **T6','| [x] | **T6'); s=s.replace('Next task: **T6**','Next task: **T7**')
+a=s.index('**For T6**'); b=s.index('**For T8**')
+s=s[:a]+'''**T6 results** (Chrome on a Mac, 375px and 1280px)
+- 1,000 lines: about 65 ms from click to drawn, and about 205 ms with the processor slowed 4 times to imitate a phone. Clearing them takes about 6 ms, or 22 ms slowed.
+
+'''+s[b:]
+s=s.replace('- A real phone. So far','- A real phone, including with 1,000 lines. So far')
+open(p,'w').write(s)
+p='docs/HLD.md'; s=open(p).read()
+o='and so does keyboard focus.\n'; assert s.count(o)==1
+s=s.replace(o,o+'- **When the text changes:** old results are cleared, because they no longer match the box.\n'); open(p,'w').write(s)
+E
+grep -n -i 'status\|next' README.md || true
+python3 scripts/save_chats.py | head -5
+python3 - <<'E'
+import re,glob,subprocess
+words=[w.strip().lower() for w in open('.private-words') if w.strip()]
+for f in glob.glob('ai-chats/*.md')+['app.js','index.html','docs/TASKS.md','docs/HLD.md']:
+    t=open(f).read()
+    print(f,'private words',sum(w in t.lower() for w in words),'emails',len(re.findall(r'[\w.+-]+@[\w-]+\.\w{2,}',t)),'phones',set(re.findall(r'\+\d[\d ]{9,}\d|(?<![\w.-])[6-9]\d{4}[ -]?\d{5}(?![\w-])',t)))
+E
+ls -la ai-chats/files | grep '002-' || true
+git status --short; git diff docs
+```
+
+**description**
+
+```text
+Update docs, save the chat and repeat the private details scan
+```
+
+## Result: Bash · 2026-12-24 07:03:34
+
+```text
+5:> Work in progress: the page is live. Next: very long inputs, a final test and extras.
+Saved 1 changed file(s) in ai-chats/
+  002-2026-12-24-project-status-and-next-task.md
+
+WARNING: private details were found and replaced with labels:
+  ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md: email, 22 removed
+ai-chats/README.md private words 0 emails 0 phones set()
+ai-chats/002-2026-12-24-project-status-and-next-task.md private words 0 emails 0 phones {'+91 91369 79390', '91369 79390', '+971 50 523 5779'}
+ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md private words 0 emails 0 phones {'+91 91369 79390', '+971 50 523 5779'}
+app.js private words 0 emails 0 phones set()
+index.html private words 0 emails 0 phones set()
+docs/TASKS.md private words 0 emails 0 phones set()
+docs/HLD.md private words 0 emails 0 phones set()
+-rw-r--r--@  1 [user removed]  staff  123194 24 Dec 07:03 002-2026-12-24-project-status-and-next-task-1.png
+-rw-r--r--@  1 [user removed]  staff   82090 24 Dec 07:03 002-2026-12-24-project-status-and-next-task-2.png
+-rw-r--r--@  1 [user removed]  staff  161163 24 Dec 07:03 002-2026-12-24-project-status-and-next-task-3.png
+-rw-r--r--@  1 [user removed]  staff  259195 24 Dec 07:03 002-2026-12-24-project-status-and-next-task-4.png
+-rw-r--r--@  1 [user removed]  staff  235365 24 Dec 07:03 002-2026-12-24-project-status-and-next-task-5.png
+ M ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md
+ M ai-chats/README.md
+ M app.js
+ M docs/HLD.md
+ M docs/TASKS.md
+ M index.html
+?? ai-chats/002-2026-12-24-project-status-and-next-task.md
+?? ai-chats/files/002-2026-12-24-project-status-and-next-task-1.png
+?? ai-chats/files/002-2026-12-24-project-status-and-next-task-2.png
+?? ai-chats/files/002-2026-12-24-project-status-and-next-task-3.png
+?? ai-chats/files/002-2026-12-24-project-status-and-next-task-4.png
+?? ai-chats/files/002-2026-12-24-project-status-and-next-task-5.png
+diff --git a/docs/HLD.md b/docs/HLD.md
+index cda4c16..8589b76 100644
+--- a/docs/HLD.md
++++ b/docs/HLD.md
+@@ -65,6 +65,7 @@ A wrong part has the fact `null`, and the page marks that part "Wrong". For an L
+ - **Layout:** one column, 880px at most. Heading, one-line explanation, paste box, "Check numbers" and "Try an example". Results go below, one card per line.
+ - **Card:** a badge (icon and word: "Valid format", "Valid, see note" or "Invalid"), Company or LLP, and the line number. Then any problems or notes, then the CIN in six labelled parts with the meaning under each. The industry code and registration number have no meaning line, because the number does not say more. A CIN of the wrong length is not split. Cards without parts (LLPIN, wrong length, not recognised) show the number first, then the message.
+ - **After a check:** the page moves to the results, and so does keyboard focus.
++- **When the text changes:** old results are cleared, because they no longer match the box.
+ - **Checking:** runs on the button and straight after a paste, not on every key, so nobody sees errors while typing.
+ - **Type:** system font; the number in a monospace font so 0 and O look different. Body 16px.
+ - **Colour:** white and light grey, dark text `#1f2937`, purple `#7e4794` for buttons. It is darker than the purple in the brief (about `#9f63b5`), which is slightly too light behind white text (4.3:1; 4.5:1 is the accessibility minimum). Green, amber and red are for status only, always with a word.
+diff --git a/docs/TASKS.md b/docs/TASKS.md
+index 9c808a3..dbf07bb 100644
+--- a/docs/TASKS.md
++++ b/docs/TASKS.md
+@@ -9,7 +9,7 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
+ | [x] | **T3 Page:** paste box, button, result cards, facts, repeats | `index.html`, `app.js`, `style.css` | R1-R8 | 5 mixed lines give 5 correct cards; inputs 24 and 25 work | 25 min |
+ | [x] | **T4 Go live early:** check for private details, make the repo public, turn on GitHub Pages | repo settings | R13, R14 | Page opens in a private window | 10 min |
+ | [x] | **T5 Design:** labelled parts with the wrong one marked (N1), type, spacing, colour | `style.css`, `app.js` | R9, R10, R20, N1 | You have compared it with filesure.in and are happy | 30 min |
+-| [ ] | **T6 Hard states and phone:** empty, wrong, very long, 375px | `style.css`, `app.js` | R11, R12, R20 | Inputs 28-30 work; no sideways scroll at 375px and 1280px | 15 min |
++| [x] | **T6 Hard states and phone:** empty, wrong, very long, 375px | `style.css`, `app.js` | R11, R12, R20 | Inputs 28-30 work; no sideways scroll at 375px and 1280px | 15 min |
+ | [ ] | **T7 Final test:** all 37 inputs on the live page, and one new person tries it | fixes only | R2, R9, R19 | All 37 match SPEC.md | 15 min |
+ | [ ] | **T8 Extras:** example button, then counts, then invalid-only filter | `index.html`, `app.js`, `style.css` | N2-N4 | Each works at 375px | 20 min |
+ | [ ] | **T9 If time:** CSV export, then privacy note | `index.html`, `app.js` | N5, N6 | CSV opens in Excel; no network requests after loading | 15 min |
+@@ -23,12 +23,10 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
+ 
+ ## Notes for the next session
+ 
+-Next task: **T6**. Work is on `main`. A push updates the live page.
++Next task: **T7**. Work is on `main`. A push updates the live page.
+ 
+-**For T6**
+-- Old results stay on screen after the text in the box changes. Clear them.
+-- A 5,000-character line is shown in full. HLD says to shorten text over 60 characters.
+-- 1,000 lines were drawn in a quick test before the T5 redesign. Test again with the new cards, including on a phone.
++**T6 results** (Chrome on a Mac, 375px and 1280px)
++- 1,000 lines: about 65 ms from click to drawn, and about 205 ms with the processor slowed 4 times to imitate a phone. Clearing them takes about 6 ms, or 22 ms slowed.
+ 
+ **For T8**
+ - Screen readers get no "5 checked" message after a check; focus only moves to the "Results" heading. The counts line can do this.
+@@ -40,7 +38,7 @@ Next task: **T6**. Work is on `main`. A push updates the live page.
+ - `tests.html` covers `validator.js` only. Repeats, blank lines and the page itself were checked in Chrome by hand-written scripts that are not in the repo.
+ 
+ **Not checked yet**
+-- A real phone. So far only Chrome on a Mac at 375px wide.
++- A real phone, including with 1,000 lines. So far only Chrome on a Mac at 375px wide.
+ - The design next to filesure.in: the screenshot never reached Claude, so the style comes from the careers page in the brief.
+ - Codes marked UNVERIFIED in RESEARCH.md. Real CINs with FLC, GAP, OD, LH, CG or DC on the MCA site would settle them.
+```
+
+## Reply · 2026-12-24 07:03:35
+
+Only the two numbers from that law firm's website turned up, both already public. Now I'll commit, push and check the live page.
+
+## Tool call: Bash · 2026-12-24 07:03:39
+
+**command**
+
+```text
+set -e
+sed -i '' '5s/Next: very long inputs, a final test and extras/Next: a final test and extras/' README.md; sed -n 5p README.md
+git add README.md app.js index.html docs ai-chats
+git commit -q -F - <<'M'
+T6: clear old results, shorten long text, add a sample to the empty state
+
+- app.js: old results are cleared when the text in the box changes, so they
+  never sit next to numbers they do not belong to. Text over 60 characters
+  is shortened on screen only; the check still uses the whole line.
+- index.html: the empty state shows a sample number.
+- TASKS.md: T6 done, with timing for 1,000 lines. HLD.md and README.md updated.
+- ai-chats: latest chats saved and checked for private details.
+M
+git push -q origin main; git log -1 --format='%h %s [trailers:%(trailers)]'
+h=$(git rev-parse HEAD); for i in $(seq 1 20); do s=$(gh api repos/lokifergusion9/cin-checker/pages/builds/latest --jq '.status+" "+.commit' || true); [ "$s" = "built $h" ] && break; sleep 4; done; echo "pages: $s"
+for f in index.html app.js style.css validator.js; do curl -s -m 20 "https://lokifergusion9.github.io/cin-checker/$f?v=$h" | cmp -s - $f && echo "$f live = local" || echo "$f DIFFERENT"; done
+git status -sb
+```
+
+**description**
+
+```text
+Commit, push and confirm the live page matches
+```
+
+**timeout**
+
+```json
+150000
+```
+
+## Result: Bash · 2026-12-24 07:05:28
+
+```text
+> Work in progress: the page is live. Next: a final test and extras.
+6a99795 T6: clear old results, shorten long text, add a sample to the empty state [trailers:]
+pages: building 6a997959dcabd04fae5d00c45ef1225d9a133f31
+index.html DIFFERENT
+app.js DIFFERENT
+style.css live = local
+validator.js live = local
+## main...origin/main
+```
+
+## Reply · 2026-12-24 07:05:30
+
+The push worked, but GitHub Pages was still building. I'll check the live files again, all at once and with a short wait limit.
+
+## Tool call: Bash · 2026-12-24 07:05:33
+
+**command**
+
+```text
+h=$(git rev-parse HEAD); S=/private/tmp/claude-501/s/701552538137/scratchpad; U=https://lokifergusion9.github.io/cin-checker
+for f in index.html app.js style.css validator.js validator.test.js tests.html; do (
+  for i in $(seq 1 12); do curl -s -m 5 "$U/$f?v=$h-$i" | cmp -s - $f && { echo "$f live = local"; exit; }; sleep 3; done; echo "$f DIFFERENT") & done
+(gh api repos/lokifergusion9/cin-checker/pages/builds/latest --jq '"pages: "+.status+" "+.commit') &
+(perl -e 'alarm 30; exec @ARGV' "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=$S/live --virtual-time-budget=8000 --dump-dom "$U/tests.html?v=$h" 2>/dev/null | grep -oE '[0-9]+ of [0-9]+ tests passed' | sed 's/^/live: /') &
+wait; git status -sb
+```
+
+**description**
+
+```text
+Check live files and live tests in parallel
+```
+
+**timeout**
+
+```json
+75000
+```
+
+## Result: Bash · 2026-12-24 07:06:13
+
+```text
+style.css live = local
+validator.js live = local
+tests.html live = local
+validator.test.js live = local
+pages: building 6a997959dcabd04fae5d00c45ef1225d9a133f31
+live: 114 of 114 tests passed
+app.js DIFFERENT
+index.html DIFFERENT
+## main...origin/main
+```
+
+## Reply · 2026-12-24 07:06:14
+
+Pages is still showing the old `app.js` and `index.html`. I'll look at the build itself.
+
+## Tool call: Bash · 2026-12-24 07:06:17
+
+**command**
+
+```text
+R=lokifergusion9/cin-checker; h=$(git rev-parse HEAD); U=https://lokifergusion9.github.io/cin-checker
+(gh run list -R $R -L 3) &
+(curl -s -m 8 https://www.githubstatus.com/api/v2/components.json | python3 -c "import json,sys; print([(c['name'],c['status']) for c in json.load(sys.stdin)['components'] if c['name'] in('Pages','Actions')])") &
+for f in index.html app.js; do (for i in $(seq 1 16); do curl -s -m 5 "$U/$f?v=$h-b$i" | cmp -s - $f && { echo "$f live = local"; exit; }; sleep 3; done; echo "$f DIFFERENT") & done
+wait; gh api repos/$R/pages/builds/latest --jq '"pages: "+.status+" "+(.error.message//"no error")'
+```
+
+**description**
+
+```text
+Inspect the Pages build and recheck the two files
+```
+
+**timeout**
+
+```json
+80000
+```
+
+## Result: Bash · 2026-12-24 07:07:10
+
+```text
+[('Actions', 'operational'), ('Pages', 'operational')]
+completed	failure	pages build and deployment	pages-build-deployment	main	dynamic	51483515230	44s	2026-12-24T01:33:53Z
+completed	success	pages build and deployment	pages-build-deployment	main	dynamic	51482855369	51s	2026-12-24T01:29:37Z
+completed	success	pages build and deployment	pages-build-deployment	main	dynamic	51482690530	45s	2026-12-24T01:28:30Z
+app.js DIFFERENT
+index.html DIFFERENT
+pages: building no error
+```
+
+## Reply · 2026-12-24 07:07:12
+
+The deployment for this commit failed, so waiting longer won't help. I'll find out why.
+
+## Tool call: Bash · 2026-12-24 07:07:13
+
+**command**
+
+```text
+R=lokifergusion9/cin-checker; I=51483515230
+(gh run view $I -R $R 2>&1 | head -40) &
+(gh run view $I -R $R --log-failed 2>&1 | tail -30 | cut -c1-300) &
+wait
+```
+
+**description**
+
+```text
+Show why the Pages deployment failed
+```
+
+**timeout**
+
+```json
+30000
+```
+
+## Result: Bash · 2026-12-24 07:07:18
+
+```text
+X main pages-build-deployment · 51483515230
+Triggered via dynamic about 3 minutes ago
+
+JOBS
+X build in 26s (ID 159101640015)
+  ✓ Set up job
+  ✓ Pull ghcr.io/actions/jekyll-build-pages:v1.0.13
+  ✓ Checkout
+  X Build with Jekyll
+  - Upload artifact
+  ✓ Post Checkout
+  ✓ Complete job
+✓ report-build-status in 4s (ID 159101899293)
+- deploy in 0s (ID 159101902178)
+
+ANNOTATIONS
+X  Logging at level: debug GitHub Pages: github-pages v232 GitHub Pages: jekyll v3.10.0 Theme: jekyll-theme-primer Theme source: /usr/local/bundle/gems/jekyll-theme-primer-0.6.0 Requiring: jekyll-github-metadata Requiring: jekyll-seo-tag Requiring: jekyll-coffeescript Requiring: jekyll-commonmark-ghpages Requiring: jekyll-gist Requiring: jekyll-github-metadata Requiring: jekyll-paginate Requiring: jekyll-relative-links Requiring: jekyll-optional-front-matter Requiring: jekyll-readme-index Requiring: jekyll-default-layout Requiring: jekyll-titles-from-headings GitHub Metadata: Initializing... Source: /github/workspace/. Destination: /github/workspace/./_site Incremental build: disabled. Enable with --incremental Generating... Generating: JekyllOptionalFrontMatter::Generator finished in 0.000966446 seconds. Generating: JekyllReadmeIndex::Generator finished in 0.001772424 seconds. Generating: Jekyll::Paginate::Pagination finished in 6.25e-06 seconds. GitHub Metadata: Generating for lokifergusion9/cin-checker GitHub Metadata: Calling @client.pages("lokifergusion9/cin-checker", {}) Generating: JekyllRelativeLinks::Generator finished in 0.254468102 seconds. Generating: JekyllDefaultLayout::Generator finished in 0.000190073 seconds. Requiring: kramdown-parser-gfm Generating: JekyllTitlesFromHeadings::Generator finished in 0.007808502 seconds. Rendering: assets/css/style.scss Pre-Render Hooks: assets/css/style.scss Rendering Markup: assets/css/style.scss Rendering: CLAUDE.md Pre-Render Hooks: CLAUDE.md Rendering Markup: CLAUDE.md Rendering Layout: CLAUDE.md Layout source: theme GitHub Metadata: Calling @client.repository("lokifergusion9/cin-checker", {:accept=>"application/vnd.github.drax-preview+json"}) Rendering: ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md Pre-Render Hooks: ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md Rendering Liquid: ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md Rendering Markup: ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md Rendering Layout: ai-chats/001-2026-12-24-save-chats-py-transcript-exporter.md Layout source: theme Rendering: ai-chats/002-2026-12-24-project-status-and-next-task.md Pre-Render Hooks: ai-chats/002-2026-12-24-project-status-and-next-task.md Rendering Liquid: ai-chats/002-2026-12-24-project-status-and-next-task.md github-pages 232 | Error: Liquid syntax error (line 1456): Variable '{{set({v}' was not properly terminated with regexp: /\}\}/ 
+build: .github#46
+
+
+To see what failed, try: gh run view 51483515230 --log-failed
+View this run on GitHub: https://github.com/lokifergusion9/cin-checker/actions/runs/51483515230
+build	Build with Jekyll	2026-12-24T01:34:23.8106492Z 	from /usr/local/bundle/gems/liquid-4.0.4/lib/liquid/block_body.rb:39:in `parse'
+build	Build with Jekyll	2026-12-24T01:34:23.8107103Z 	from /usr/local/bundle/gems/liquid-4.0.4/lib/liquid/document.rb:10:in `parse'
+build	Build with Jekyll	2026-12-24T01:34:23.8107662Z 	from /usr/local/bundle/gems/liquid-4.0.4/lib/liquid/document.rb:5:in `parse'
+build	Build with Jekyll	2026-12-24T01:34:23.8108218Z 	from /usr/local/bundle/gems/liquid-4.0.4/lib/liquid/template.rb:130:in `parse'
+build	Build with Jekyll	2026-12-24T01:34:23.8108967Z 	from /usr/local/bundle/gems/liquid-4.0.4/lib/liquid/template.rb:114:in `parse'
+build	Build with Jekyll	2026-12-24T01:34:23.8109611Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/liquid_renderer/file.rb:13:in `block in parse'
+build	Build with Jekyll	2026-12-24T01:34:23.8110328Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/liquid_renderer/file.rb:49:in `measure_time'
+build	Build with Jekyll	2026-12-24T01:34:23.8111463Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/liquid_renderer/file.rb:12:in `parse'
+build	Build with Jekyll	2026-12-24T01:34:23.8112129Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/renderer.rb:121:in `render_liquid'
+build	Build with Jekyll	2026-12-24T01:34:23.8112770Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/renderer.rb:79:in `render_document'
+build	Build with Jekyll	2026-12-24T01:34:23.8113372Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/renderer.rb:62:in `run'
+build	Build with Jekyll	2026-12-24T01:34:23.8113969Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/site.rb:479:in `render_regenerated'
+build	Build with Jekyll	2026-12-24T01:34:23.8114622Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/site.rb:472:in `block in render_pages'
+build	Build with Jekyll	2026-12-24T01:34:23.8115247Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/site.rb:471:in `each'
+build	Build with Jekyll	2026-12-24T01:34:23.8115829Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/site.rb:471:in `render_pages'
+build	Build with Jekyll	2026-12-24T01:34:23.8116428Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/site.rb:192:in `render'
+build	Build with Jekyll	2026-12-24T01:34:23.8117010Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/site.rb:71:in `process'
+build	Build with Jekyll	2026-12-24T01:34:23.8117630Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/command.rb:28:in `process_site'
+build	Build with Jekyll	2026-12-24T01:34:23.8118523Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/commands/build.rb:65:in `build'
+build	Build with Jekyll	2026-12-24T01:34:23.8119217Z 	from /usr/local/bundle/gems/jekyll-3.10.0/lib/jekyll/commands/build.rb:36:in `process'
+build	Build with Jekyll	2026-12-24T01:34:23.8120011Z 	from /usr/local/bundle/gems/github-pages-232/bin/github-pages:70:in `block (3 levels) in <top (required)>'
+build	Build with Jekyll	2026-12-24T01:34:23.8120843Z 	from /usr/local/bundle/gems/mercenary-0.3.6/lib/mercenary/command.rb:220:in `block in execute'
+build	Build with Jekyll	2026-12-24T01:34:23.8121559Z 	from /usr/local/bundle/gems/mercenary-0.3.6/lib/mercenary/command.rb:220:in `each'
+build	Build with Jekyll	2026-12-24T01:34:23.8122227Z 	from /usr/local/bundle/gems/mercenary-0.3.6/lib/mercenary/command.rb:220:in `execute'
+build	Build with Jekyll	2026-12-24T01:34:23.8122891Z 	from /usr/local/bundle/gems/mercenary-0.3.6/lib/mercenary/program.rb:42:in `go'
+build	Build with Jekyll	2026-12-24T01:34:23.8123546Z 	from /usr/local/bundle/gems/mercenary-0.3.6/lib/mercenary.rb:19:in `program'
+build	Build with Jekyll	2026-12-24T01:34:23.8124364Z 	from /usr/local/bundle/gems/github-pages-232/bin/github-pages:6:in `<top (required)>'
+build	Build with Jekyll	2026-12-24T01:34:23.8124896Z 	from /usr/local/bundle/bin/github-pages:25:in `load'
+build	Build with Jekyll	2026-12-24T01:34:23.8125294Z 	from /usr/local/bundle/bin/github-pages:25:in `<main>'
+build	Build with Jekyll	2026-12-24T01:34:23.8274999Z ##[error] Logging at level: debug GitHub Pages: github-pages v232 GitHub Pages: jekyll v3.10.0 Theme: jekyll-theme-primer Theme source: /usr/local/bundle/gems/jekyll-theme-primer-0.6.0 Requiring: jekyll-github-metadata Requiring: jekyll-seo-tag Re
+```
+
+## Thinking · 2026-12-24 07:07:22
+
+```text
+The Jekyll step is breaking the saved chat, since it parses `{{` in my test script as template code. An empty `.nojekyll` file will switch that off, and I'll first check that no links point at Jekyll-generated pages.
+
+
+```
+
+## Tool call: Bash · 2026-12-24 07:07:26
+
+**command**
+
+```text
+set -e
+echo "links to Jekyll-made pages:"; grep -rnoE 'github\.io/cin-checker/[A-Za-z0-9_/.-]+' README.md docs CLAUDE.md index.html || echo none
+touch .nojekyll; git add .nojekyll
+git commit -q -F - <<'M'
+Turn off Jekyll so saved chats cannot break the live page
+
+GitHub Pages ran every Markdown file through Jekyll, which read "{{" in a
+saved chat as template code and stopped the T6 deploy. The site is plain
+HTML, so it needs no build step.
+M
+git push -q origin main; git show --stat --format='%h %s [trailers:%(trailers)]' HEAD
+h=$(git rev-parse HEAD); S=/private/tmp/claude-501/s/701552538137/scratchpad; U=https://lokifergusion9.github.io/cin-checker
+for f in index.html app.js style.css validator.js; do (for i in $(seq 1 20); do curl -s -m 5 "$U/$f?v=$h-$i" | cmp -s - $f && { echo "$f live = local"; exit 0; }; sleep 3; done; echo "$f DIFFERENT") & done
+(perl -e 'alarm 30; exec @ARGV' "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=$S/live2 --virtual-time-budget=8000 --dump-dom "$U/tests.html?v=$h" 2>/dev/null | grep -oE '[0-9]+ of [0-9]+ tests passed' | sed 's/^/live: /') &
+wait
+gh run list -R lokifergusion9/cin-checker -L 1; git status -sb
+```
+
+**description**
+
+```text
+Turn off Jekyll, push and verify the live page in parallel
+```
+
+**timeout**
+
+```json
+100000
+```
+
+## Result: Bash · 2026-12-24 07:08:32
+
+```text
+links to Jekyll-made pages:
+none
+79d6bde Turn off Jekyll so saved chats cannot break the live page [trailers:]
+
+ .nojekyll | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+style.css live = local
+validator.js live = local
+live: 114 of 114 tests passed
+index.html live = local
+app.js live = local
+in_progress		pages build and deployment	pages-build-deployment	main	dynamic	51484097503	47s	2026-12-24T01:37:44Z
+## main...origin/main
+```
+
+## Reply · 2026-12-24 07:08:40
+
+T6 is done and live at **https://lokifergusion9.github.io/cin-checker/**. All 114 tests pass on the live site, and the live page files match your local ones.
+
+**What changed**
+- **Old results:** they clear as soon as the text in the box changes.
+- **Long text:** anything over 60 characters is cut with "…" on the card. The check still uses the whole line.
+- **Empty input:** the page now starts with a sample number. Pressing the button with nothing, or only spaces, says "Paste at least one number first."
+
+**Done-check:** inputs 28-30 work, and nothing scrolls sideways at 375px or 1280px. I tested in Chrome on this Mac with simulated typing and pasting, not on a real phone.
+
+**Timing for 1,000 lines** (middle of 5 runs)
+
+| | Normal speed | Slowed 4x, like a phone |
+| --- | --- | --- |
+| Click to results shown, 375px | 67 ms | 206 ms |
+| Click to results shown, 1280px | 60 ms | 202 ms |
+| Clearing them, both widths | 6 ms | 22 ms |
+
+**Screenshots**
+- [Very long line, 375px](ai-chats/files/002-2026-12-24-project-status-and-next-task-1.png)
+- [Empty, 375px](ai-chats/files/002-2026-12-24-project-status-and-next-task-2.png)
+- [1,000 lines, 375px](ai-chats/files/002-2026-12-24-project-status-and-next-task-3.png)
+- [All wrong, 1280px](ai-chats/files/002-2026-12-24-project-status-and-next-task-4.png)
+- [Start, 1280px](ai-chats/files/002-2026-12-24-project-status-and-next-task-5.png)
+
+**Private details:** I found nothing new. The scan flagged two phone numbers, +91 91369 79390 and +971 50 523 5779. Both are a law firm's public contacts, which you were shown in the earlier chat and which were already on GitHub. They now appear in chat 002 too, because my check printed them.
+
+**Commits** (no Co-Authored-By lines)
+- `6a99795`: T6, with TASKS.md, HLD.md, README.md and the saved chats.
+- `79d6bde`: a fix you didn't ask for. The first deploy failed because GitHub Pages tried to run code inside the saved chat as a template. An empty `.nojekyll` file stops that, so saved chats can't block the site this way again.
+
+The end of this chat isn't in the repo yet; it goes in with the next push, after another check.
+
+**Next is T7:** all 37 inputs on the live page, plus one new person trying it. Please open the page on your own phone before then.
+
+## Prompt · 2026-12-24 07:13:33
+
+```text
+Do T7 only. Run all 37 inputs from SPEC.md on the live page and show me a table
+of expected and actual results. Don't change code until I've seen the mismatches.
+
+My phone check:not done yet
+What the new person did and said: not done yet
+
+Log anything we change because of this in DECISIONS.md. Then update TASKS.md,
+commit (no Co-Authored-By line) and push.
+```
+
+## Reply · 2026-12-24 07:13:34
+
+I'll start with the exact inputs and expected results in SPEC.md, and check that the live page still matches the repo.
+
+## Tool call: Bash · 2026-12-24 07:13:36
+
+**command**
+
+```text
+grep -n '' docs/SPEC.md | sed -n '55,135p'; git status -sb; sed -n 1,75p validator.test.js
+for f in index.html app.js style.css validator.js; do (curl -s -m 8 "https://lokifergusion9.github.io/cin-checker/$f?v=$RANDOM" | cmp -s - $f && echo "$f live = local" || echo "$f DIFFERENT") & done; wait
+```
+
+**description**
+
+```text
+Read the 37 inputs and compare live files with the repo
+```
+
+**timeout**
+
+```json
+20000
+```
+
+## Result: Bash · 2026-12-24 07:13:37
+
+```text
+55:| --- | --- | --- |
+56:| N1 | CIN split into labelled parts, wrong part highlighted | Wrong state: only that part is marked |
+57:| N2 | "Try an example" button | One click fills the box |
+58:| N3 | Summary counts | Counts match the rows |
+59:| N4 | "Invalid only" filter | Shows only invalid rows |
+60:| N5 | CSV export, if time allows | Opens correctly in Excel |
+61:| N6 | Note that nothing leaves the browser, if time allows | Network tab shows no request after loading |
+62:
+63:Not planned: checking that a company exists. That needs MCA data.
+64:
+65:## Result words
+66:
+67:- **Valid format**: the number follows the rules. It does **not** prove the company exists.
+68:- **Valid, see note**: follows the rules, but something is worth checking.
+69:- **Invalid**: breaks a rule. We list every problem found, not only the first.
+70:
+71:## Tricky inputs
+72:
+73:"Brief" is `L17110MH1973PLC019786`. Other numbers are variations made for testing.
+74:
+75:| No. | Input | Expected result |
+76:| --- | --- | --- |
+77:| 1 | Brief | Valid: company, listed, Maharashtra, 1973, public |
+78:| 2 | `AAA-1234` | Valid: LLP; listing not applicable; state and year not in the number |
+79:| 3 | `l17110mh1973plc019786` | Valid; read as capitals |
+80:| 4 | Brief with spaces around or inside it | Valid; spaces ignored |
+81:| 5 | `AAA1234` or `aaa 1234` | Valid, note: normally written AAA-1234 |
+82:| 6 | Brief without its last digit | Invalid: 20 characters, a CIN has 21 |
+83:| 7 | Brief with an extra digit | Invalid: 22 characters, a CIN has 21 |
+84:| 8 | `X17110MH1973PLC019786` | Invalid: first letter must be L or U |
+85:| 9 | `L1711OMH1973PLC019786` (letter O) | Invalid: industry code has the letter O; did you mean zero? Not corrected for them |
+86:| 10 | `L17110XX1973PLC019786` | Invalid: XX is not a state code we know |
+87:| 11 | `L17110MH2027PLC019786` | Invalid: 2027 is in the future (uses today's date) |
+88:| 12 | `L17110MH1973ABC019786` | Invalid: ABC is not a company type we know |
+89:| 13 | `L17110MH1973PLC01978A` | Invalid: registration number must be 6 digits |
+90:| 14 | `X17110XX2027ABC019786` | Invalid, with all four problems listed |
+91:| 15 | `L99999MH1863PLC000002` | Valid: a real company from 1863 |
+92:| 16 | `U72900TG2015PTC043210`, then with `TS` | Both valid: Telangana |
+93:| 17 | `U72900PN2015PTC043210` | Valid: Maharashtra (Pune ROC) |
+94:| 18 | `L17110MH1973PTC019786` | Valid with a note: a listed private company is unusual |
+95:| 19 | `AA-1234`, `AAAA-1234`, `AAA-123` | Invalid LLPIN: needs 3 letters and 4 digits |
+96:| 20 | `AAA–1234` (long dash from Word) | Valid; dash read as a hyphen |
+97:| 21 | Invisible characters copied from a PDF or web page | Valid; ignored |
+98:| 22 | `CIN: L17110MH1973PLC019786` | Valid; label ignored |
+99:| 23 | Two numbers on one line | Invalid: put one number on each line |
+100:| 24 | The same number twice | Both shown; the second is marked as a repeat |
+101:| 25 | Blank lines between numbers | Ignored |
+102:| 26 | `F01234` | Invalid: looks like a foreign company number (FCRN), not a CIN |
+103:| 27 | `hello`, `12345`, an emoji, `<b>x</b>` | Invalid: not a CIN or LLPIN; shown as plain text |
+104:| 28 | A 5,000-character line | Invalid; text shortened on screen, layout intact |
+105:| 29 | 1,000 lines | All checked; page stays usable |
+106:| 30 | Nothing, or only spaces | Friendly empty state, not an error |
+107:| 31 | Pasted from Excel: commas, semicolons, tabs or quotes around a number | Valid; ignored |
+108:| 32 | `CIN L17110MH1973PLC019786` | Valid; label ignored without a colon |
+109:| 33 | `CIN No: L17110MH1973PLC019786` | Valid; label ignored |
+110:| 34 | `L17110MH1973PLC019786.` | Valid; full stop ignored |
+111:| 35 | `1. L17110MH1973PLC019786` | Valid; list number ignored |
+112:| 36 | `LLPIN AAA-1234` | Valid; label ignored |
+113:| 37 | `L17110-MH-1973-PLC-019786` | Valid; hyphens ignored like spaces |
+114:
+115:## Decisions on 24 December 2026
+116:
+117:1. **Unedited chats.** Labels stay for private details only, and the README explains this. Lokesh will ask FileSure by email.
+118:2. **Unknown state or type codes** are Invalid, worded "not a code we know".
+119:3. **Other chats.** A separate Claude Code session was used for planning and prompts. Lokesh adds a copy at T13, with unrelated personal content labelled as removed (R15).
+120:
+121:**Still open:** the PDF stops at "Do you understand what you built?". Is there anything below it on the page?
+## main...origin/main
+ M ai-chats/002-2026-12-24-project-status-and-next-task.md
+// Tests for validator.js. Open tests.html to run them.
+// The numbers in the names (#1, #2...) are the rows of the tricky inputs in docs/SPEC.md.
+// Rows 24, 25 and 28 to 30 are about the page, so they are checked there.
+
+const TODAY = new Date(2026, 11, 24); // fixed, so the year tests never go out of date
+const BRIEF = "L17110MH1973PLC019786";
+const BRIEF_FACTS = "Listed, Maharashtra, 1973, Public limited";
+const LLP_FACTS = "Not applicable, Not in the number, Not in the number, Not applicable";
+const LLPIN_RULE = "An LLPIN has 3 letters and 4 digits, like AAA-1234.";
+const HYPHEN_NOTE = "An LLPIN is normally written with a hyphen, like AAA-1234.";
+const UNKNOWN = "This is not a CIN or LLPIN.";
+
+const results = []; // one { name, passed, details } per test
+
+function check(name, actual, expected) {
+  const got = JSON.stringify(actual);
+  const wanted = JSON.stringify(expected);
+  results.push({ name, passed: got === wanted, details: `expected ${wanted}, got ${got}` });
+}
+
+// Puts the four facts on one line. "?" means the page will say "Can't tell".
+function factsOf(result) {
+  const { listed, state, year, type } = result.facts;
+  return [listed, state, year, type].map((fact) => fact || "?").join(", ");
+}
+
+function checkValid(name, input, facts) {
+  const result = checkLine(input, TODAY);
+  check(name, [result.status, factsOf(result), result.problems], ["valid", facts, []]);
+}
+
+function checkNote(name, input, facts, note) {
+  const result = checkLine(input, TODAY);
+  check(name, [result.status, factsOf(result), result.notes], ["note", facts, [note]]);
+}
+
+// Checks the exact messages, and which parts of a CIN are marked as wrong.
+function checkInvalid(name, input, problems, wrongParts = []) {
+  const result = checkLine(input, TODAY);
+  const marked = result.parts.filter((part) => !part.ok).map((part) => part.name);
+  check(name, [result.status, result.problems, marked], ["invalid", problems, wrongParts]);
+}
+
+// --- Correct numbers ---
+
+checkValid("#1 CIN from the brief", BRIEF, BRIEF_FACTS);
+checkValid("#2 LLPIN from the brief", "AAA-1234", LLP_FACTS);
+check("Company or LLP", [checkLine(BRIEF, TODAY).kind, checkLine("AAA-1234", TODAY).kind], ["company", "llp"]);
+check("CIN is split into six parts",
+  checkLine(BRIEF, TODAY).parts.map((part) => part.text), ["L", "17110", "MH", "1973", "PLC", "019786"]);
+checkValid("#15 Real company from 1863", "L99999MH1863PLC000002", "Listed, Maharashtra, 1863, Public limited");
+checkValid("#16 Telangana, TG", "U72900TG2015PTC043210", "Unlisted, Telangana, 2015, Private limited");
+checkValid("#16 Telangana, TS", "U72900TS2015PTC043210", "Unlisted, Telangana, 2015, Private limited");
+checkValid("#17 Pune ROC", "U72900PN2015PTC043210", "Unlisted, Maharashtra (Pune ROC), 2015, Private limited");
+
+// --- Correct numbers, untidy text ---
+
+checkValid("#3 Small letters", BRIEF.toLowerCase(), BRIEF_FACTS);
+checkValid("#4 Spaces around", `  ${BRIEF}  `, BRIEF_FACTS);
+checkValid("#4 Spaces inside", "L17110 MH 1973 PLC 019786", BRIEF_FACTS);
+checkValid("#20 Long dash from Word", "AAA\u20131234", LLP_FACTS);
+checkValid("#21 Invisible characters", "\uFEFFL17110MH1973\u200BPLC019786", BRIEF_FACTS);
+checkValid("#22 Label with a colon", `CIN: ${BRIEF}`, BRIEF_FACTS);
+checkValid("#31 Excel: quotes and comma", `"${BRIEF}",`, BRIEF_FACTS);
+checkValid("#31 Excel: tabs", `\t${BRIEF}\t`, BRIEF_FACTS);
+checkValid("#31 Excel: semicolon, single quotes", "'AAA-1234';", LLP_FACTS);
+checkValid("#32 Label without a colon", `CIN ${BRIEF}`, BRIEF_FACTS);
+checkValid("#33 Label with No", `CIN No: ${BRIEF}`, BRIEF_FACTS);
+checkValid("#34 Full stop at the end", `${BRIEF}.`, BRIEF_FACTS);
+checkValid("#35 List number", `1. ${BRIEF}`, BRIEF_FACTS);
+checkValid("#36 LLPIN label", "LLPIN AAA-1234", LLP_FACTS);
+checkValid("#37 CIN with hyphens", "L17110-MH-1973-PLC-019786", BRIEF_FACTS);
+checkValid("LLPIN that starts with CIN keeps its letters", "CIN-1234", LLP_FACTS);
+
+// --- Correct format, with a note ---
+validator.js live = local
+app.js live = local
+index.html live = local
+style.css live = local
+```
+
+## Reply · 2026-12-24 07:13:42
+
+The live page matches the repo. Now I'll run all 37 on the live page with real browser typing and clicks. Each result is read off the cards at both widths, with the two widths running in parallel.
+
+## Tool call: Bash · 2026-12-24 07:14:07
+
+**command**
+
+```text
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+python3 - <<'E'
+S="/private/tmp/claude-501/s/701552538137/scratchpad/"
+s=open(S+"t6.py").read()
+head=s[:s.index('bad=0\n')].replace('url="file://"+ROOT+"/"+path','url=URL').replace("startsWith('file')","startsWith('https')")
+body=r'''
+W=int(sys.argv[1]); URL="https://lokifergusion9.github.io/cin-checker/?t7=%d"%os.getpid()
+B="L17110MH1973PLC019786"; LLP="Listing and company type do not apply to an LLP. State and year are not in the number."
+BF=["Listed","Maharashtra","1973","Public limited"]; V="Valid format"; N="Valid, see note"; I="Invalid"
+READ="""[...document.querySelectorAll('#results > li')].map(li=>{const q=(s)=>[...li.querySelectorAll(s)].map(x=>x.textContent);const o={};
+for(const d of li.querySelectorAll('.parts > div'))o[d.querySelector('dt').textContent]=[...d.querySelectorAll('dd')].map(x=>x.textContent);
+return{badge:li.querySelector('.badge').textContent.slice(2),kind:q('.kind')[0]||'',line:q('.line')[0],problems:q('p.problem'),notes:q('p:not([class])'),small:q('p.small'),code:q('p.code')[0]||'',parts:o,wrong:[...li.querySelectorAll('.wrong dt')].map(x=>x.textContent),html:li.querySelectorAll('b').length}})"""
+def run(text):
+    js("document.getElementById('numbers').focus();document.getElementById('numbers').select()")
+    if js("document.getElementById('numbers').value")!="" : 
+        for t in("keyDown","keyUp"): c("Input.dispatchKeyEvent",type=t,key="Backspace",code="Backspace",windowsVirtualKeyCode=8)
+    if text: c("Input.insertText",text=text)
+    assert js("document.getElementById('numbers').value")==text.replace("\r",""),"box text differs"
+    x,y=js("(()=>{const b=document.getElementById('check');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()")
+    for t in("mousePressed","mouseReleased"): c("Input.dispatchMouseEvent",type=t,x=x,y=y,button="left",clickCount=1)
+    return js(READ)
+def facts(r): p=r["parts"]; return [p[k][-1] for k in("Listing","State","Incorporated","Type")]
+rows=[]
+def add(no,name,good,actual): rows.append((no,name,bool(good),actual))
+def say(r):
+    f=", ".join(facts(r)) if r["parts"] and not r["wrong"] else ""
+    return " | ".join(x for x in [r["badge"],r["kind"],f," ".join(r["problems"]+r["notes"]),"marked: "+", ".join(r["wrong"]) if r["wrong"] else ""] if x)
+def valid(no,name,t,f=BF,note=None,kind=None):
+    x=run(t); r=x[0]; llp=f is None
+    good=len(x)==1 and r["badge"]==(N if note else V) and not r["problems"] and not r["wrong"] and r["notes"]==([note] if note else []) and r["kind"]==("LLP" if llp else "Company") and (r["small"]==[LLP] if llp else facts(r)==f)
+    add(no,name,good,say(r))
+def inv(no,name,t,probs,wrong=[],kind="Company"):
+    x=run(t); r=x[0]; add(no,name,len(x)==1 and r["badge"]==I and r["problems"]==probs and r["wrong"]==wrong and r["kind"]==kind,say(r)); return r
+H="An LLPIN is normally written with a hyphen, like AAA-1234."; U="This is not a CIN or LLPIN."; R="An LLPIN has 3 letters and 4 digits, like AAA-1234."
+FL="Starts with X. A CIN starts with L (listed) or U (unlisted)."; XX="XX is not a state code we know."; FU="2027 is in the future."; AB="ABC is not a company type we know."
+go("",W)
+valid(1,"brief",B); valid(2,"AAA-1234","AAA-1234",None); valid(3,"lower",B.lower())
+valid(4,"around","  "+B+"  "); valid(4,"inside","L17110 MH 1973 PLC 019786")
+valid(5,"AAA1234","AAA1234",None,H); valid(5,"aaa 1234","aaa 1234",None,H)
+inv(6,"short",B[:-1],["This has 20 characters. A CIN has 21."]); inv(7,"long",B+"1",["This has 22 characters. A CIN has 21."])
+inv(8,"X","X"+B[1:],[FL],["Listing"]); r=inv(9,"letter O","L1711OMH1973PLC019786",["The industry code must be 5 digits, but it has the letter O. Did you mean zero?"],["Industry"]); add(9,"not corrected",r["parts"]["Industry"][0]=="1711O","shows "+r["parts"]["Industry"][0])
+inv(10,"XX","L17110XX1973PLC019786",[XX],["State"]); inv(11,"2027","L17110MH2027PLC019786",[FU],["Incorporated"]); inv(12,"ABC","L17110MH1973ABC019786",[AB],["Type"])
+inv(13,"01978A","L17110MH1973PLC01978A",['The registration number must be 6 digits. This has "01978A".'],["Registration"]); inv(14,"four","X17110XX2027ABC019786",[FL,XX,FU,AB],["Listing","State","Incorporated","Type"])
+valid(15,"1863","L99999MH1863PLC000002",["Listed","Maharashtra","1863","Public limited"])
+for z in("TG","TS"): valid(16,z,"U72900"+z+"2015PTC043210",["Unlisted","Telangana","2015","Private limited"])
+valid(17,"PN","U72900PN2015PTC043210",["Unlisted","Maharashtra (Pune ROC)","2015","Private limited"])
+valid(18,"listed PTC","L17110MH1973PTC019786",["Listed","Maharashtra","1973","Private limited"],"It is unusual for this type of company to be listed. Worth checking.")
+for z in("AA-1234","AAAA-1234","AAA-123"): inv(19,z,z,[R],[],"LLP")
+valid(20,"long dash","AAA\u20131234",None); valid(21,"invisible","\ufeffL17110MH1973\u200bPLC\u00ad019786"); valid(22,"label","CIN: "+B)
+inv(23,"two",B+" AAA-1234",["There are two numbers here. Put each one on its own line."],[],"")
+x=run(B+"\nAAA-1234\n"+B); add(24,"repeat",len(x)==3 and [r["badge"] for r in x]==[V,V,N] and x[2]["notes"]==["Same number as line 1."] and facts(x[2])==BF,"3 cards; third: "+say(x[2]))
+x=run("\n"+B+"\n\n   \nAAA-1234\n"); add(25,"blank lines",[(r["line"],r["badge"]) for r in x]==[("Line 2",V),("Line 5",V)],"%d cards: "%len(x)+", ".join(r["line"]+" "+r["badge"] for r in x))
+inv(26,"FCRN","F01234",["This looks like a foreign company number (FCRN), not a CIN."],[],"")
+for z in("hello","12345","\U0001F600","<b>x</b>"):
+    r=inv(27,z,z,[U],[],""); add(27,z+" plain",r["code"]==z and r["html"]==0,"shown as "+r["code"])
+wide=lambda: js("document.documentElement.scrollWidth")<=W
+r=inv(28,"5000","A"*5000,[U],[],""); add(28,"shortened",len(r["code"])==61 and r["code"][-1]=="…" and wide(),"%d characters shown, no sideways scroll: %s"%(len(r["code"]),wide()))
+S7=[B,"AAA-1234","L17110XX1973PLC019786","hello"]; want=[V,V,I,I]
+t0=time.time(); x=run("\n".join(S7[i%4].replace("019786",str(100000+i)).replace("1234",str(1000+i)) for i in range(1000))); dt=time.time()-t0
+add(29,"1000",len(x)==1000 and all(r["badge"]==want[i%4] and r["line"]=="Line %d"%(i+1) for i,r in enumerate(x)) and wide(),"%d cards, badges and line numbers right; typed, checked and read back in %.1f s"%(len(x),dt))
+for n,z in(("nothing",""),("spaces","  \n   ")):
+    x=run(z); m=js("document.getElementById('message').textContent"); add(30,n,x==[] and m=="Paste at least one number first." and js("document.getElementById('results-title').hidden"),m)
+for n,z in(("comma",B+","),("semicolon",B+";"),("tabs","\t"+B+"\t"),("quotes",'"'+B+'"'),("quotes+comma",'"'+B+'",')): valid(31,n,z)
+valid(32,"CIN",'CIN '+B); valid(33,"CIN No:","CIN No: "+B); valid(34,"full stop",B+"."); valid(35,"list","1. "+B); valid(36,"LLPIN label","LLPIN AAA-1234",None); valid(37,"hyphens","L17110-MH-1973-PLC-019786")
+k=len(rows); inv(0,"control","hello",["deliberately wrong expectation"],[],""); caught=not rows.pop()[2]
+if W==1280:
+    for r in rows: print("%2d %-14s %s  %s"%(r[0],r[1][:14],"match" if r[2] else "MISMATCH",r[3][:230]))
+print(f"== {W}px: {len({r[0] for r in rows})} inputs, {k} checks, mismatches: {[r for r in rows if not r[2]]}; wrong expectation caught: {caught}")
+p.kill()
+'''
+open(S+"t7.py","w").write(head.replace("import os,","import time, os,")+body)
+E
+for w in 375 1280; do (perl -e 'alarm 60; exec @ARGV' python3 $S/t7.py $w > $S/t7-$w.txt 2>&1) & done; wait; cat $S/t7-375.txt $S/t7-1280.txt
+```
+
+**description**
+
+```text
+Run all 37 inputs on the live page at both widths
+```
+
+**timeout**
+
+```json
+75000
+```
+
+## Result: Bash · 2026-12-24 07:14:10
+
+```text
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 89, in <module>
+    x=run(z); m=js("document.getElementById('message').textContent"); add(30,n,x==[] and m=="Paste at least one number first." and js("document.getElementById('results-title').hidden"),m)
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 41, in run
+    js("document.getElementById('numbers').focus();document.getElementById('numbers').select()")
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 24, in js
+    x=c("Runtime.evaluate",expression=e,awaitPromise=True,returnByValue=True)
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 22, in <lambda>
+    c=lambda m,**k:cmd(m,k,sid)
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 11, in cmd
+    n+=1; d={"id":n,"method":m,"params":params}
+TypeError: can only concatenate str (not "int") to str
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 89, in <module>
+    x=run(z); m=js("document.getElementById('message').textContent"); add(30,n,x==[] and m=="Paste at least one number first." and js("document.getElementById('results-title').hidden"),m)
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 41, in run
+    js("document.getElementById('numbers').focus();document.getElementById('numbers').select()")
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 24, in js
+    x=c("Runtime.evaluate",expression=e,awaitPromise=True,returnByValue=True)
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 22, in <lambda>
+    c=lambda m,**k:cmd(m,k,sid)
+  File "/private/tmp/claude-501/s/701552538137/scratchpad/t7.py", line 11, in cmd
+    n+=1; d={"id":n,"method":m,"params":params}
+TypeError: can only concatenate str (not "int") to str
+```
+
+## Reply · 2026-12-24 07:14:12
+
+That crash is a bug in my test script, not the page: I used one variable name twice. I'll fix it and run everything again.
+
+## Tool call: Bash · 2026-12-24 07:14:14
+
+**command**
+
+```text
+S=/private/tmp/claude-501/s/701552538137/scratchpad
+sed -i '' -e 's/for n,z in/for lab,z in/g' -e 's/add(30,n,/add(30,lab,/' -e 's/valid(31,n,z)/valid(31,lab,z)/' $S/t7.py
+for w in 375 1280; do (perl -e 'alarm 60; exec @ARGV' python3 $S/t7.py $w > $S/t7-$w.txt 2>&1) & done; wait; cat $S/t7-375.txt $S/t7-1280.txt
+echo "leftover test browsers: $(pgrep -f "user-data-dir=$S" | wc -l)"
+```
+
+**description**
+
+```text
+Rerun all 37 inputs at both widths
+```
+
+**timeout**
+
+```json
+75000
+```
+
+## Result: Bash · 2026-12-24 07:14:16
+
+```text
+== 375px: 37 inputs, 56 checks, mismatches: []; wrong expectation caught: True
+ 1 brief          match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+ 2 AAA-1234       match  Valid format | LLP
+ 3 lower          match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+ 4 around         match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+ 4 inside         match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+ 5 AAA1234        match  Valid, see note | LLP | An LLPIN is normally written with a hyphen, like AAA-1234.
+ 5 aaa 1234       match  Valid, see note | LLP | An LLPIN is normally written with a hyphen, like AAA-1234.
+ 6 short          match  Invalid | Company | This has 20 characters. A CIN has 21.
+ 7 long           match  Invalid | Company | This has 22 characters. A CIN has 21.
+ 8 X              match  Invalid | Company | Starts with X. A CIN starts with L (listed) or U (unlisted). | marked: Listing
+ 9 letter O       match  Invalid | Company | The industry code must be 5 digits, but it has the letter O. Did you mean zero? | marked: Industry
+ 9 not corrected  match  shows 1711O
+10 XX             match  Invalid | Company | XX is not a state code we know. | marked: State
+11 2027           match  Invalid | Company | 2027 is in the future. | marked: Incorporated
+12 ABC            match  Invalid | Company | ABC is not a company type we know. | marked: Type
+13 01978A         match  Invalid | Company | The registration number must be 6 digits. This has "01978A". | marked: Registration
+14 four           match  Invalid | Company | Starts with X. A CIN starts with L (listed) or U (unlisted). XX is not a state code we know. 2027 is in the future. ABC is not a company type we know. | marked: Listing, State, Incorporated, Type
+15 1863           match  Valid format | Company | Listed, Maharashtra, 1863, Public limited
+16 TG             match  Valid format | Company | Unlisted, Telangana, 2015, Private limited
+16 TS             match  Valid format | Company | Unlisted, Telangana, 2015, Private limited
+17 PN             match  Valid format | Company | Unlisted, Maharashtra (Pune ROC), 2015, Private limited
+18 listed PTC     match  Valid, see note | Company | Listed, Maharashtra, 1973, Private limited | It is unusual for this type of company to be listed. Worth checking.
+19 AA-1234        match  Invalid | LLP | An LLPIN has 3 letters and 4 digits, like AAA-1234.
+19 AAAA-1234      match  Invalid | LLP | An LLPIN has 3 letters and 4 digits, like AAA-1234.
+19 AAA-123        match  Invalid | LLP | An LLPIN has 3 letters and 4 digits, like AAA-1234.
+20 long dash      match  Valid format | LLP
+21 invisible      match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+22 label          match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+23 two            match  Invalid | There are two numbers here. Put each one on its own line.
+24 repeat         match  3 cards; third: Valid, see note | Company | Listed, Maharashtra, 1973, Public limited | Same number as line 1.
+25 blank lines    match  2 cards: Line 2 Valid format, Line 5 Valid format
+26 FCRN           match  Invalid | This looks like a foreign company number (FCRN), not a CIN.
+27 hello          match  Invalid | This is not a CIN or LLPIN.
+27 hello plain    match  shown as hello
+27 12345          match  Invalid | This is not a CIN or LLPIN.
+27 12345 plain    match  shown as 12345
+27 😀              match  Invalid | This is not a CIN or LLPIN.
+27 😀 plain        match  shown as 😀
+27 <b>x</b>       match  Invalid | This is not a CIN or LLPIN.
+27 <b>x</b> plain match  shown as <b>x</b>
+28 5000           match  Invalid | This is not a CIN or LLPIN.
+28 shortened      match  61 characters shown, no sideways scroll: True
+29 1000           match  1000 cards, badges and line numbers right; typed, checked and read back in 0.6 s
+30 nothing        match  Paste at least one number first.
+30 spaces         match  Paste at least one number first.
+31 comma          match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+31 semicolon      match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+31 tabs           match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+31 quotes         match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+31 quotes+comma   match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+32 CIN            match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+33 CIN No:        match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+34 full stop      match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+35 list           match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+36 LLPIN label    match  Valid format | LLP
+37 hyphens        match  Valid format | Company | Listed, Maharashtra, 1973, Public limited
+== 1280px: 37 inputs, 56 checks, mismatches: []; wrong expectation caught: True
+leftover test browsers:        0
+```
+
+## Thinking · 2026-12-24 07:14:19
+
+```text
+All 37 checks match at both widths, so no code or decision-log changes are needed. T7 needs a new person to test the page, so I'm leaving it unticked while I save, check chats, then commit and push.
+
+
+```
+
+## Tool call: Bash · 2026-12-24 07:14:22
+
+**command**
+
+```text
+set -e
+python3 - <<'E'
+p='docs/TASKS.md'; s=open(p).read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,a
+    s=s.replace(a,b)
+r('Next task: **T7**. Work','Next task: finish **T7**. Work')
+r('**T6 results**','''**T7 so far** (24 December 2026)
+- Done: all 37 inputs match SPEC.md on the live page, in Chrome on a Mac at 375px and 1280px. No code changed.
+- Not done: one new person tries the page, and Lokesh opens it on a real phone. Tick T7 after the new person has tried it.
+
+**T6 results**''')
+open(p,'w').write(s)
+E
+python3 scripts/save_chats.py | sed -n 1,3p
+python3 - <<'E'
+import re,glob
+words=[w.strip().lower() for w in open('.private-words') if w.strip()]
+known={'919136979390','9136979390','971505235779'}
+for f in glob.glob('ai-chats/*.md')+['docs/TASKS.md']:
+    t=open(f).read()
+    ph={x for x in re.findall(r'\+\d[\d ]{9,}\d|(?<![\w.-])[6-9]\d{4}[ -]?\d{5}(?![\w-])',t) if re.sub(r'\D','',x) not in known}
+    print(f,'| private words',sum(w in t.lower() for w in words),'| emails',re.findall(r'[\w.+-]+@[\w-]+\.\w{2,}',t),'| new phones',ph,'| home paths',len(re.findall(r'/Users/[A-Za-z]\w+',t)))
+E
+git status --short
+```
+
+**description**
+
+```text
+Update tasks, save chats and scan for private details
+```
+
+**timeout**
+
+```json
+30000
 ```
