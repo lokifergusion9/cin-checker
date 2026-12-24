@@ -21,7 +21,7 @@ There is no official published list of CIN codes that we could find. Our sources
 
 ## How AI was used
 
-Built with Claude Code. A separate Claude Code session helped plan the approach and prompts.
+Built with Claude Code. A separate Claude Code session helped plan the approach and prompts, reviewed the code (it found mistake M2) and wrote the page (task T3).
 
 - Chats: [ai-chats/](ai-chats/). _Copy of the planning session to add_
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
