@@ -1,0 +1,189 @@
+// The rules for CINs and LLPINs. Text goes in, a result object comes out.
+// This file never touches the page. Sources for every code: docs/RESEARCH.md
+
+const STATES = {
+  AN: "Andaman and Nicobar Islands", AP: "Andhra Pradesh", AR: "Arunachal Pradesh",
+  AS: "Assam", BR: "Bihar", CH: "Chandigarh", CG: "Chhattisgarh", CT: "Chhattisgarh",
+  DD: "Daman and Diu", DL: "Delhi", DN: "Dadra and Nagar Haveli", GA: "Goa",
+  GJ: "Gujarat", HP: "Himachal Pradesh", HR: "Haryana", JH: "Jharkhand",
+  JK: "Jammu and Kashmir", KA: "Karnataka", KL: "Kerala", LD: "Lakshadweep",
+  LH: "Ladakh", MH: "Maharashtra", ML: "Meghalaya", MN: "Manipur",
+  MP: "Madhya Pradesh", MZ: "Mizoram", NL: "Nagaland", OD: "Odisha", OR: "Odisha",
+  PB: "Punjab", PY: "Puducherry", RJ: "Rajasthan", SK: "Sikkim", TG: "Telangana",
+  TN: "Tamil Nadu", TR: "Tripura", TS: "Telangana", UP: "Uttar Pradesh",
+  UR: "Uttarakhand", UT: "Uttarakhand", WB: "West Bengal",
+  // Some states have more than one Registrar of Companies (ROC), each with a code.
+  PN: "Maharashtra (Pune ROC)", TZ: "Tamil Nadu (Coimbatore ROC)",
+  DC: "Delhi (Delhi-II ROC)", UW: "Uttar Pradesh (Uttar Pradesh-II ROC)",
+  MR: "Maharashtra (Mumbai-II ROC)", ME: "Maharashtra (Nagpur ROC)",
+  WR: "West Bengal (Kolkata-II ROC)",
+};
+
+const COMPANY_TYPES = {
+  PTC: "Private limited",
+  PLC: "Public limited",
+  OPC: "One person company",
+  GOI: "Central government company",
+  SGC: "State government company",
+  NPL: "Not-for-profit (Section 8)",
+  FTC: "Subsidiary of a foreign company",
+  FLC: "FLC (meaning disputed)",
+  ULL: "Public, unlimited liability",
+  ULT: "Private, unlimited liability",
+  GAP: "Public, limited by guarantee",
+  GAT: "Private, limited by guarantee",
+};
+
+// Our own cut-off, not an official one. Real CINs go back to at least 1863.
+const EARLIEST_YEAR = 1850;
+
+const NOT_APPLICABLE = "Not applicable";
+const NOT_IN_NUMBER = "Not in the number";
+
+// Checks one pasted line. Returns null for a blank line.
+// "today" is passed in so that tests can fix the date.
+function checkLine(input, today) {
+  const text = cleanText(input);
+  if (text === "") return null;
+
+  if (countNumbers(text) > 1) {
+    return unknownResult(input, text, "There are two numbers here. Put each one on its own line.");
+  }
+
+  const number = text.replace(/\s/g, "");
+  const withoutHyphen = number.replace(/-/g, "");
+
+  if (/^F\d{5}$/.test(number)) {
+    return unknownResult(input, number, "This looks like a foreign company number (FCRN), not a CIN.");
+  }
+  if (/^[A-Z]{3}-?\d{4}$/.test(number)) {
+    return validLlpin(input, number);
+  }
+  if (/^[A-Z]{2}[A-Z0-9]{3,7}$/.test(withoutHyphen) && /\d/.test(withoutHyphen)) {
+    return makeResult(input, number, "llp", {
+      facts: llpFacts(),
+      problems: ["An LLPIN has 3 letters and 4 digits, like AAA-1234."],
+    });
+  }
+  if (/^[A-Z0-9]{18,24}$/.test(number) && /\d/.test(number)) {
+    return checkCin(input, number, today);
+  }
+  return unknownResult(input, number, "This is not a CIN or LLPIN.");
+}
+
+// Removes what copying from Word, Excel, PDFs and web pages adds.
+function cleanText(input) {
+  const text = input
+    .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, "") // invisible characters
+    .replace(/[\u2010-\u2015\u2212]/g, "-") // long dashes
+    .toUpperCase();
+  // Trim twice: the quotes can be outside the label or inside it.
+  return trimSeparators(trimSeparators(text).replace(/^(CIN|LLPIN)\s*:/, ""));
+}
+
+// Removes spaces, tabs, commas, semicolons and quotes from both ends.
+function trimSeparators(text) {
+  return text.replace(/^[\s,;"'“”‘’]+/, "").replace(/[\s,;"'“”‘’]+$/, "");
+}
+
+// Counts complete numbers in a line, whether or not their codes are right.
+function countNumbers(text) {
+  const complete = /\b([A-Z]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}|[A-Z]{3}-?\d{4})\b/g;
+  return (text.match(complete) || []).length;
+}
+
+function validLlpin(input, number) {
+  const notes = number.includes("-") ? [] : ["An LLPIN is normally written with a hyphen, like AAA-1234."];
+  return makeResult(input, number, "llp", { facts: llpFacts(), notes });
+}
+
+function checkCin(input, number, today) {
+  // With the wrong length we cannot tell which character is missing or extra,
+  // so we do not split the number or point at a part.
+  if (number.length !== 21) {
+    return makeResult(input, number, "company", {
+      problems: [`This has ${number.length} characters. A CIN has 21.`],
+    });
+  }
+
+  const listing = number.slice(0, 1);
+  const industry = number.slice(1, 6);
+  const state = number.slice(6, 8);
+  const year = number.slice(8, 12);
+  const type = number.slice(12, 15);
+  const registration = number.slice(15);
+
+  // Each check returns a message, or null if the part is right.
+  const checks = [
+    { name: "Listing", text: listing, problem: listingProblem(listing) },
+    { name: "Industry", text: industry, problem: digitsProblem("industry code", industry) },
+    { name: "State", text: state, problem: STATES[state] ? null : `${state} is not a state code we know.` },
+    { name: "Year", text: year, problem: yearProblem(year, today) },
+    { name: "Type", text: type, problem: COMPANY_TYPES[type] ? null : `${type} is not a company type we know.` },
+    { name: "Registration", text: registration, problem: digitsProblem("registration number", registration) },
+  ];
+
+  return makeResult(input, number, "company", {
+    parts: checks.map((check) => ({ name: check.name, text: check.text, ok: check.problem === null })),
+    facts: {
+      listed: { L: "Listed", U: "Unlisted" }[listing] || null,
+      state: STATES[state] || null,
+      year: yearProblem(year, today) ? null : year,
+      type: COMPANY_TYPES[type] || null,
+    },
+    problems: checks.map((check) => check.problem).filter((problem) => problem !== null),
+    notes: cinNotes(listing, type),
+  });
+}
+
+function listingProblem(letter) {
+  if (letter === "L" || letter === "U") return null;
+  return `Starts with ${letter}. A CIN starts with L (listed) or U (unlisted).`;
+}
+
+// For parts that must be all digits. We suggest a fix but never make it.
+function digitsProblem(name, text) {
+  if (/^\d+$/.test(text)) return null;
+  if (/^[\dO]+$/.test(text)) {
+    return `The ${name} must be ${text.length} digits, but it has the letter O. Did you mean zero?`;
+  }
+  return `The ${name} must be ${text.length} digits. This has "${text}".`;
+}
+
+function yearProblem(text, today) {
+  const problem = digitsProblem("year", text);
+  if (problem) return problem;
+  if (Number(text) > today.getFullYear()) return `${text} is in the future.`;
+  if (Number(text) < EARLIEST_YEAR) return `${text} is too early for an Indian company.`;
+  return null;
+}
+
+// Things worth checking that do not make the number invalid.
+function cinNotes(listing, type) {
+  const notes = [];
+  if (listing === "L" && (type === "PTC" || type === "OPC")) {
+    notes.push("It is unusual for this type of company to be listed. Worth checking.");
+  }
+  if (type === "FLC") {
+    notes.push("Guides disagree on FLC: a public subsidiary of a foreign company, or a financial lease company.");
+  }
+  return notes;
+}
+
+function llpFacts() {
+  return { listed: NOT_APPLICABLE, state: NOT_IN_NUMBER, year: NOT_IN_NUMBER, type: NOT_APPLICABLE };
+}
+
+function unknownResult(input, number, problem) {
+  return makeResult(input, number, "unknown", { problems: [problem] });
+}
+
+// Builds the result object described in docs/HLD.md. A null fact means "can't tell".
+function makeResult(input, number, kind, details) {
+  const { parts = [], problems = [], notes = [] } = details;
+  const facts = details.facts || { listed: null, state: null, year: null, type: null };
+  let status = "valid";
+  if (notes.length > 0) status = "note";
+  if (problems.length > 0) status = "invalid";
+  return { input, number, kind, status, parts, facts, problems, notes };
+}

@@ -4,7 +4,7 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
 
 | Done | Task | Files | Covers | Done when | Time |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | **T1 Rules:** clean the text, recognise CIN and LLPIN, check every part | `validator.js` | R2-R8 | The brief's two examples give the right result | 30 min |
+| [x] | **T1 Rules:** clean the text, recognise CIN and LLPIN, check every part | `validator.js` | R2-R8 | The brief's two examples give the right result | 30 min |
 | [ ] | **T2 Tests:** tricky inputs 1-23, 26, 27 and 31, plus every code | `validator.test.js`, `tests.html` | R2-R8, R19 | All pass, and a rule broken on purpose makes one fail | 20 min |
 | [ ] | **T3 Page:** paste box, button, result cards, facts, repeats | `index.html`, `app.js`, `style.css` | R1-R8 | 5 mixed lines give 5 correct cards; inputs 24 and 25 work | 25 min |
 | [ ] | **T4 Go live early:** check for private details, make the repo public, turn on GitHub Pages | repo settings | R13, R14 | Page opens in a private window | 10 min |
