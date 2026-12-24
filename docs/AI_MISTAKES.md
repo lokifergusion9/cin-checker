@@ -13,7 +13,7 @@ Real mistakes only, newest first. Copy the template for each one.
 
 ## M2: correct numbers were rejected because of the text around them (24 December 2026)
 - **What the AI did:** Claude finished T1 and reported that all its test inputs matched the spec. The only label it had tried was `CIN:` or `LLPIN:` with a colon.
-- **How it was caught, and by whom:** I gave Claude five more lines to run before T2: `CIN L17110MH1973PLC019786`, `CIN No: L17110MH1973PLC019786`, `L17110MH1973PLC019786.`, `1. L17110MH1973PLC019786` and `LLPIN AAA-1234`.
+- **How it was caught, and by whom:** not by me alone. A second Claude chat, which I use to plan and review this project, ran `validator.js` on extra inputs and found these five. I passed them to Claude in VS Code as lines to run before T2: `CIN L17110MH1973PLC019786`, `CIN No: L17110MH1973PLC019786`, `L17110MH1973PLC019786.`, `1. L17110MH1973PLC019786` and `LLPIN AAA-1234`.
 - **What was wrong:** all five came back Invalid, though each contains one correct number. The first one said "This has 24 characters", because the label was counted as part of the CIN.
 - **The fix:** the cleaning step now also ignores labels without a colon, "No", list numbers and full stops. The five lines are tricky inputs 32 to 36.
 - **Where to see it:** `removeLabel` in `validator.js`; the code before the fix is in commit `e659853`.

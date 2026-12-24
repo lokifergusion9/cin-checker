@@ -1,0 +1,19 @@
+/* Phone first. The full design is task T5. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #f7f7f9; color: #1f2937; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 16px; }
+label { display: block; font-weight: 600; }
+textarea { display: block; width: 100%; padding: 12px; font: 16px/1.5 ui-monospace, monospace; border: 1px solid #c9ccd3; border-radius: 8px; }
+button { min-height: 44px; margin-top: 12px; padding: 0 20px; font: inherit; color: #fff; background: #7e4794; border: 0; border-radius: 8px; cursor: pointer; }
+ol { list-style: none; padding: 0; }
+.card { margin-bottom: 12px; padding: 12px 16px; background: #fff; border: 1px solid #e3e4e8; border-left: 4px solid; border-radius: 8px; }
+.card p { margin: 4px 0; overflow-wrap: anywhere; }
+.card.valid { border-left-color: #1e7a46; }
+.card.note { border-left-color: #9a6200; }
+.card.invalid { border-left-color: #a32020; }
+.status { font-weight: 600; }
+.number { font-family: ui-monospace, monospace; }
+dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 0; }
+dt { font-size: 13px; color: #5b6270; }
+dd { margin: 0; }
+@media (min-width: 640px) { dl { grid-template-columns: repeat(5, 1fr); } }

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIN and LLPIN checker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>CIN and LLPIN checker</h1>
+    <p>Paste company numbers (CIN) or LLP numbers (LLPIN), one per line. "Valid format" does not mean the company exists.</p>
+
+    <label for="numbers">Numbers to check</label>
+    <textarea id="numbers" rows="8" spellcheck="false" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
+    <button id="check" type="button">Check numbers</button>
+
+    <p id="message" role="status">Results will appear here, one for each line.</p>
+    <ol id="results"></ol>
+  </main>
+
+  <script src="validator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
