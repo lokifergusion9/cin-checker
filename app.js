@@ -8,11 +8,13 @@ const BADGES = {
 };
 const KIND_WORDS = { company: "Company", llp: "LLP" };
 const LLP_FACTS = "Listing and company type do not apply to an LLP. State and year are not in the number.";
+const LONGEST_SHOWN = 60; // characters of a pasted line shown on a card
 
 const box = document.getElementById("numbers");
 const message = document.getElementById("message");
 const list = document.getElementById("results");
 const resultsTitle = document.getElementById("results-title");
+const startMessage = message.textContent; // what the page says before any check
 
 // One row for each line that is not blank, keeping its line number.
 function checkList(text, today) {
@@ -43,6 +45,13 @@ function element(tag, text, className) {
   node.textContent = text;
   if (className) node.className = className;
   return node;
+}
+
+// Cuts very long text for display only. The check always uses the whole line.
+function shorten(text) {
+  const characters = [...text]; // splits by character, so an emoji is never cut in half
+  if (characters.length <= LONGEST_SHOWN) return text;
+  return `${characters.slice(0, LONGEST_SHOWN).join("")}…`;
 }
 
 // The top line of a card: badge, company or LLP, and the line number.
@@ -80,7 +89,8 @@ function card(row) {
   // An LLPIN, a CIN of the wrong length and a line we do not recognise have no parts,
   // so the number comes first. A line we do not recognise is shown as it was pasted.
   if (row.parts.length === 0) {
-    item.append(element("p", row.kind === "unknown" ? row.input.trim() : row.number, "code"));
+    const text = row.kind === "unknown" ? row.input.trim() : row.number;
+    item.append(element("p", shorten(text), "code"));
   }
   for (const text of row.problems) item.append(element("p", text, "problem"));
   for (const text of row.notes) item.append(element("p", text));
@@ -98,6 +108,14 @@ function showResults() {
   if (rows.length > 0) goToResults();
 }
 
+// Old results no longer match the box once its text changes.
+function clearResults() {
+  if (message.textContent === startMessage) return; // nothing to clear
+  list.textContent = "";
+  resultsTitle.hidden = true;
+  message.textContent = startMessage;
+}
+
 // Brings the results into view, and takes keyboard and screen reader users there.
 function goToResults() {
   resultsTitle.focus({ preventScroll: true });
@@ -105,5 +123,6 @@ function goToResults() {
 }
 
 document.getElementById("check").addEventListener("click", showResults);
+box.addEventListener("input", clearResults);
 // The pasted text is in the box only after the paste event, so wait one tick.
 box.addEventListener("paste", () => setTimeout(showResults, 0));

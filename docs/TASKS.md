@@ -9,7 +9,7 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
 | [x] | **T3 Page:** paste box, button, result cards, facts, repeats | `index.html`, `app.js`, `style.css` | R1-R8 | 5 mixed lines give 5 correct cards; inputs 24 and 25 work | 25 min |
 | [x] | **T4 Go live early:** check for private details, make the repo public, turn on GitHub Pages | repo settings | R13, R14 | Page opens in a private window | 10 min |
 | [x] | **T5 Design:** labelled parts with the wrong one marked (N1), type, spacing, colour | `style.css`, `app.js` | R9, R10, R20, N1 | You have compared it with filesure.in and are happy | 30 min |
-| [ ] | **T6 Hard states and phone:** empty, wrong, very long, 375px | `style.css`, `app.js` | R11, R12, R20 | Inputs 28-30 work; no sideways scroll at 375px and 1280px | 15 min |
+| [x] | **T6 Hard states and phone:** empty, wrong, very long, 375px | `style.css`, `app.js` | R11, R12, R20 | Inputs 28-30 work; no sideways scroll at 375px and 1280px | 15 min |
 | [ ] | **T7 Final test:** all 37 inputs on the live page, and one new person tries it | fixes only | R2, R9, R19 | All 37 match SPEC.md | 15 min |
 | [ ] | **T8 Extras:** example button, then counts, then invalid-only filter | `index.html`, `app.js`, `style.css` | N2-N4 | Each works at 375px | 20 min |
 | [ ] | **T9 If time:** CSV export, then privacy note | `index.html`, `app.js` | N5, N6 | CSV opens in Excel; no network requests after loading | 15 min |
@@ -23,12 +23,10 @@ Status: `[ ]` to do, `[x]` done. One at a time, in order. Times include your rev
 
 ## Notes for the next session
 
-Next task: **T6**. Work is on `main`. A push updates the live page.
+Next task: **T7**. Work is on `main`. A push updates the live page.
 
-**For T6**
-- Old results stay on screen after the text in the box changes. Clear them.
-- A 5,000-character line is shown in full. HLD says to shorten text over 60 characters.
-- 1,000 lines were drawn in a quick test before the T5 redesign. Test again with the new cards, including on a phone.
+**T6 results** (Chrome on a Mac, 375px and 1280px)
+- 1,000 lines: about 65 ms from click to drawn, and about 205 ms with the processor slowed 4 times to imitate a phone. Clearing them takes about 6 ms, or 22 ms slowed.
 
 **For T8**
 - Screen readers get no "5 checked" message after a check; focus only moves to the "Results" heading. The counts line can do this.
@@ -40,7 +38,7 @@ Next task: **T6**. Work is on `main`. A push updates the live page.
 - `tests.html` covers `validator.js` only. Repeats, blank lines and the page itself were checked in Chrome by hand-written scripts that are not in the repo.
 
 **Not checked yet**
-- A real phone. So far only Chrome on a Mac at 375px wide.
+- A real phone, including with 1,000 lines. So far only Chrome on a Mac at 375px wide.
 - The design next to filesure.in: the screenshot never reached Claude, so the style comes from the careers page in the brief.
 - Codes marked UNVERIFIED in RESEARCH.md. Real CINs with FLC, GAP, OD, LH, CG or DC on the MCA site would settle them.
 
